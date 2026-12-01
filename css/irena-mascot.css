@@ -45,10 +45,12 @@
   border-radius: 50%;
   background: #fff;
   color: #d46a92;
-  font-size: 13px;
+  font-size: 17px;
+  font-weight: 700;
   line-height: 1;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.85;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -73,8 +75,10 @@
   border-radius: 50%;
   background: #fff;
   color: #d46a92;
-  font-size: 18px;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
   cursor: pointer;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
   transition: transform 0.2s ease, box-shadow 0.2s ease;

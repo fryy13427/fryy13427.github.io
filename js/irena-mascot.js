@@ -45,7 +45,7 @@
   closeBtn.type = 'button';
   closeBtn.title = '收起';
   closeBtn.setAttribute('aria-label', '收起桌宠');
-  closeBtn.innerHTML = '<i class="fas fa-xmark"></i>';
+  closeBtn.innerHTML = '×';
   box.appendChild(closeBtn);
 
   var restoreBtn = document.createElement('button');
@@ -53,7 +53,7 @@
   restoreBtn.type = 'button';
   restoreBtn.title = '唤回伊蕾娜';
   restoreBtn.setAttribute('aria-label', '唤回桌宠');
-  restoreBtn.innerHTML = '<i class="fas fa-hat-wizard"></i>';
+  restoreBtn.innerHTML = '伊';
   document.body.appendChild(restoreBtn);
 
   function readHidden() {
