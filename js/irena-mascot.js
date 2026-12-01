@@ -9,6 +9,7 @@
   var BLINK_DURATION = 160;                  // 眨眼持续 160ms
   var BUBBLE_HIDE_DELAY = 3000;              // 气泡 3 秒后自动消失
   var STORE_KEY = 'irena-mascot-pos';        // 拖动位置记忆
+  var HIDE_KEY = 'irena-mascot-hidden';      // 收起状态记忆
   var DRAG_THRESHOLD = 6;                    // 移动超过 6px 才算拖动
 
   // 点击后随机说的话（伊蕾娜风格，可爱傲娇向）
@@ -37,6 +38,76 @@
   if (!box || !img || !bubble) return; // 元素缺失则安静退出
 
   img.draggable = false; // 阻止图片被浏览器原生拖拽
+
+  // ---- 收起 / 唤回按钮 ----
+  var closeBtn = document.createElement('button');
+  closeBtn.id = 'irena-close';
+  closeBtn.type = 'button';
+  closeBtn.title = '收起';
+  closeBtn.setAttribute('aria-label', '收起桌宠');
+  closeBtn.innerHTML = '<i class="fas fa-xmark"></i>';
+  box.appendChild(closeBtn);
+
+  var restoreBtn = document.createElement('button');
+  restoreBtn.id = 'irena-restore';
+  restoreBtn.type = 'button';
+  restoreBtn.title = '唤回伊蕾娜';
+  restoreBtn.setAttribute('aria-label', '唤回桌宠');
+  restoreBtn.innerHTML = '<i class="fas fa-hat-wizard"></i>';
+  document.body.appendChild(restoreBtn);
+
+  function readHidden() {
+    try { return localStorage.getItem(HIDE_KEY) === '1'; } catch (e) { return false; }
+  }
+  function writeHidden(h) {
+    try {
+      if (h) localStorage.setItem(HIDE_KEY, '1');
+      else localStorage.removeItem(HIDE_KEY);
+    } catch (e) { /* 隐私模式下忽略 */ }
+  }
+  function placeRestore() {
+    if (!restoreBtn.classList.contains('show')) return;
+    restoreBtn.style.left = '';
+    restoreBtn.style.top = '';
+    restoreBtn.style.bottom = '';
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (typeof p.left !== 'number' || typeof p.top !== 'number') return;
+      restoreBtn.style.left = p.left + 'px';
+      restoreBtn.style.top = p.top + 'px';
+      restoreBtn.style.bottom = 'auto';
+      var r = restoreBtn.getBoundingClientRect();
+      var maxLeft = Math.max(0, window.innerWidth - r.width - 8);
+      var maxTop = Math.max(0, window.innerHeight - r.height - 8);
+      restoreBtn.style.left = clamp(parseFloat(restoreBtn.style.left) || 0, 0, maxLeft) + 'px';
+      restoreBtn.style.top = clamp(parseFloat(restoreBtn.style.top) || 0, 0, maxTop) + 'px';
+    } catch (e) { /* 数据损坏则用默认位置 */ }
+  }
+  function applyHidden(hidden) {
+    box.style.display = hidden ? 'none' : '';
+    if (hidden) {
+      restoreBtn.classList.add('show');
+      placeRestore();
+    } else {
+      restoreBtn.classList.remove('show');
+    }
+  }
+
+  closeBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  closeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    e.preventDefault();
+    writeHidden(true);
+    applyHidden(true);
+  });
+  restoreBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    writeHidden(false);
+    applyHidden(false);
+    showBubble();
+  });
 
   // ---- 预加载闭眼帧，避免第一次眨眼时闪烁 ----
   var preload = new Image();
@@ -127,6 +198,9 @@
 
   restorePos();
 
+  // 恢复上次的收起状态
+  if (readHidden()) applyHidden(true);
+
   // ---- 拖动交互 ----
   var dragging = false;
   var moved = false;
@@ -137,6 +211,7 @@
   function onPointerDown(e) {
     if (e.button !== undefined && e.button !== 0) return; // 只响应左键 / 触摸
     if (bubble.contains(e.target)) return;                // 点气泡不算拖动
+    if (closeBtn.contains(e.target)) return;              // 点收起按钮不算拖动
 
     var rect = box.getBoundingClientRect();
     useLeftTop(rect);
@@ -207,6 +282,7 @@
   // 窗口尺寸变化时把桌宠拉回可视范围
   window.addEventListener('resize', function () {
     clampPosition();
+    placeRestore();
     // 恢复过记忆位置但缩放到越界时，同步更新保存值
     if (box.style.top) savePos();
   });

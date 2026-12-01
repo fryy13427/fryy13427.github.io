@@ -29,6 +29,63 @@
   pointer-events: none;
   -webkit-user-drag: none;
 }
+
+/* 收起按钮：桌宠右上角的小 × */
+#irena-close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #f0c8d8;
+  border-radius: 50%;
+  background: #fff;
+  color: #d46a92;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#irena-close:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* 唤回按钮：收起后留在原位置的小圆钮 */
+#irena-restore {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 9990;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #f0c8d8;
+  border-radius: 50%;
+  background: #fff;
+  color: #d46a92;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#irena-restore.show {
+  display: flex;
+}
+#irena-restore:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
 #irena-bubble {
   position: absolute;
   left: 50%;
@@ -71,6 +128,13 @@
   }
   #irena-img {
     width: 150px;
+  }
+  #irena-restore {
+    left: 12px;
+    bottom: 12px;
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
   }
   #irena-bubble {
     max-width: 190px;
